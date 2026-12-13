@@ -309,7 +309,12 @@ def main(argv: list[str] | None = None) -> int:
 
     dist = Path(args.out_dir)
     dist.mkdir(parents=True, exist_ok=True)
-    enc_blob = encrypt_payload({"v": 1, "proxies_yaml": proxies_yaml, "shadowrocket_sub": sr_sub}, crypto_key)
+    enc_payload: dict[str, Any] = {"v": 1, "proxies_yaml": proxies_yaml, "shadowrocket_sub": sr_sub}
+    if inside_cfg.get("_userinfo"):
+        enc_payload["userinfo"] = inside_cfg["_userinfo"]
+    if inside_cfg.get("_update_interval"):
+        enc_payload["update_interval"] = inside_cfg["_update_interval"]
+    enc_blob = encrypt_payload(enc_payload, crypto_key)
     (dist / "nodes.enc").write_text(enc_blob, encoding="utf-8", newline="\n")
 
     # Roundtrip decrypt verification

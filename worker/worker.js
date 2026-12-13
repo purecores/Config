@@ -1,5 +1,5 @@
-// Cloudflare Worker: decrypts AES-256-GCM dist/nodes.enc on the edge and
-// injects nodes into public skeleton configs from purecores/Config (PUBLIC).
+// Cloudflare Worker: decrypts AES-256-GCM dist/nodes.enc on the edge, injects
+// nodes into public skeletons from purecores/Config, and forwards live quota headers.
 
 const OWNER = "purecores";
 const REPO = "Config";
@@ -33,6 +33,25 @@ async function fetchRaw(path, env) {
   return res.text();
 }
 
+async function fetchLiveQuota(env) {
+  if (!env.SUB_URL_SHANHAI) return {};
+  try {
+    const res = await fetch(env.SUB_URL_SHANHAI, {
+      method: "HEAD",
+      headers: { "User-Agent": "clash.meta" },
+      signal: AbortSignal.timeout(2500),
+      cf: { cacheTtl: 300, cacheEverything: true },
+    });
+    if (!res.ok) return {};
+    return {
+      userinfo: res.headers.get("subscription-userinfo") || "",
+      update_interval: res.headers.get("profile-update-interval") || "",
+    };
+  } catch {
+    return {};
+  }
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -48,7 +67,6 @@ export default {
     }
 
     const url = new URL(request.url);
-    // Restrict decryption to your private custom domain (blocks *.workers.dev scanning)
     if (env.ALLOWED_HOST && url.hostname.toLowerCase() !== env.ALLOWED_HOST.toLowerCase()) {
       return new Response("Forbidden", { status: 403 });
     }
@@ -65,30 +83,44 @@ export default {
 
     try {
       let body;
+      let userinfo = "";
+      let updateInterval = "";
+
       if (!route.encrypted) {
         body = await fetchRaw(route.file, env);
       } else {
         if (!env.NODES_CRYPTO_KEY) return new Response("NODES_CRYPTO_KEY not configured", { status: 500 });
         if (route.subOnly) {
-          const nodes = await decryptNodes(await fetchRaw("dist/nodes.enc", env), env.NODES_CRYPTO_KEY);
+          const [enc, live] = await Promise.all([fetchRaw("dist/nodes.enc", env), fetchLiveQuota(env)]);
+          const nodes = await decryptNodes(enc, env.NODES_CRYPTO_KEY);
           body = nodes.shadowrocket_sub;
+          userinfo = live.userinfo || nodes.userinfo || "";
+          updateInterval = live.update_interval || nodes.update_interval || "";
         } else {
-          const [skel, enc] = await Promise.all([fetchRaw(route.file, env), fetchRaw("dist/nodes.enc", env)]);
+          const [skel, enc, live] = await Promise.all([
+            fetchRaw(route.file, env),
+            fetchRaw("dist/nodes.enc", env),
+            fetchLiveQuota(env),
+          ]);
           const nodes = await decryptNodes(enc, env.NODES_CRYPTO_KEY);
           body = skel.replace(PLACEHOLDER, nodes.proxies_yaml);
+          userinfo = live.userinfo || nodes.userinfo || "";
+          updateInterval = live.update_interval || nodes.update_interval || "";
         }
       }
 
       const isBrowser = /Mozilla|Chrome|Safari|Edge|AppleWebKit/i.test(request.headers.get("User-Agent") || "");
-      return new Response(body, {
-        status: 200,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Cache-Control": "no-store",
-          "Content-Type": isBrowser ? "text/plain; charset=utf-8" : route.ct,
-          "Content-Disposition": `inline; filename="${route.name}"`,
-        },
-      });
+      const headers = {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Expose-Headers": "Subscription-Userinfo, Profile-Update-Interval, Content-Disposition",
+        "Cache-Control": "no-store",
+        "Content-Type": isBrowser ? "text/plain; charset=utf-8" : route.ct,
+        "Content-Disposition": `inline; filename="${route.name}"`,
+      };
+      if (userinfo) headers["Subscription-Userinfo"] = userinfo;
+      if (updateInterval) headers["Profile-Update-Interval"] = updateInterval;
+
+      return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
     } catch (err) {
       return new Response(`Worker error: ${err.message}`, { status: 502, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }

@@ -56,16 +56,19 @@ _EMBEDDED_RE = re.compile(r"^(?:IN|OUT)-([A-Z]{2})-\d+(?:-CF)?$")
 _NOISE_RE = re.compile(r"\s*\bvia\s+gomami\b\s*", re.I)
 
 
-def _http(url: str, data: bytes | None = None, headers: dict[str, str] | None = None, timeout: int = 25) -> tuple[int, bytes]:
+def _http(url: str, data: bytes | None = None, headers: dict[str, str] | None = None, timeout: int = 25,
+          with_headers: bool = False):
     ctx = ssl._create_unverified_context() if os.environ.get("SHANHAI_INSECURE") == "1" else ssl.create_default_context()
     req = urllib.request.Request(url, data=data, method="POST" if data is not None else "GET")
     for k, v in (headers or {}).items():
         req.add_header(k, v)
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
-            return r.status, r.read()
+            resp_hdrs = {k.lower(): v for k, v in r.headers.items()}
+            return (r.status, r.read(), resp_hdrs) if with_headers else (r.status, r.read())
     except urllib.error.HTTPError as e:
-        return e.code, e.read()
+        resp_hdrs = {k.lower(): v for k, v in (e.headers.items() if e.headers else [])}
+        return (e.code, e.read(), resp_hdrs) if with_headers else (e.code, e.read())
 
 
 def decrypt_securitynet(body: bytes) -> bytes:
@@ -124,16 +127,20 @@ def fetch_shanhai_inside(email: str, password: str) -> dict:
     else:
         raise RuntimeError(f"Shanhai inside login failed: {last_err}")
 
-    st, body = _http(sub_url, headers={"User-Agent": UA_SUB})
+    st, body, hdrs = _http(sub_url, headers={"User-Agent": UA_SUB}, with_headers=True)
     if st == 200 and body and not body.lstrip().startswith((b"mixed-port", b"proxies:", b"<")):
         plain = decrypt_securitynet(body)
     else:
-        st, plain = _http(sub_url, headers={"User-Agent": "clash.meta"})
+        st, plain, hdrs = _http(sub_url, headers={"User-Agent": "clash.meta"}, with_headers=True)
         if st != 200 or b"proxies:" not in plain:
             raise RuntimeError(f"Shanhai subscription fetch failed: HTTP {st}")
     data = yaml.load(plain.decode("utf-8", "replace"), Loader=_Loader)
     if not isinstance(data, dict) or not isinstance(data.get("proxies"), list):
         raise RuntimeError("Shanhai inside YAML missing proxies")
+    if hdrs.get("subscription-userinfo"):
+        data["_userinfo"] = hdrs["subscription-userinfo"].strip()
+    if hdrs.get("profile-update-interval"):
+        data["_update_interval"] = hdrs["profile-update-interval"].strip()
     return data
 
 

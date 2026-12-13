@@ -23,6 +23,7 @@
 
 - `NODES_CRYPTO_KEY` — 与 GitHub Actions Secret 相同的加密密钥
 - `ALLOWED_HOST` — 仅允许你的私有自定义域名解密访问（屏蔽 `*.workers.dev` 扫描）
+- `SUB_URL_SHANHAI`（可选）— 原订阅链接，用于并发 `HEAD` 实时透传 `Subscription-Userinfo` 流量套餐信息（超时自动回退密文快照）
 - `ACCESS_TOKEN`（可选）— 如设置，则需携带 `?token=...` 访问
 
 支持路由：`/mihomo`（路由器 Nikki）、`/mihomo-android`（Android）、`/mihomo-win`（Windows）、`/mihomo-dat`（FlClash）、`/shadowrocket`（小火箭规则配置）、`/shadowrocket-sub`（小火箭加密节点订阅）。
