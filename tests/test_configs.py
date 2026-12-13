@@ -53,6 +53,10 @@ class ConfigAndCryptoTests(unittest.TestCase):
             skel = configs.render_template(var, [n["name"] for n in norm], official, use_mrs=use_mrs)
             configs.validate_assembled(skel, px_yaml, var)
             self.assertNotIn("11111111-2222-3333-4444-555555555555", skel)
+            if var == "router":
+                self.assertIn("listen: '[::]:1053'", skel)
+            else:
+                self.assertNotIn("1053", skel)
 
     def test_aes256_gcm_roundtrip_and_leak_guard(self):
         norm = sub.normalize_nodes(self.SAMPLE_NODES, sub.ORIGIN_INSIDE)
