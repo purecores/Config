@@ -1,0 +1,621 @@
+# __ENCRYPTED_PROXIES__
+
+proxy-groups:
+- name: Match
+  type: select
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/ai302-color.png
+  proxies:
+  - Proxy
+  - AI
+  - Gemini
+  - Social
+  - Github
+  - Fast
+  - DIRECT
+- name: Proxy
+  type: select
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/cloudflare-color.png
+  proxies:
+  - TW
+  - HK
+  - JP
+  - SG
+  - KR
+  - US
+  - Fast
+  - CF-Backup
+- name: AI
+  type: select
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/claude-color.png
+  proxies:
+  - TW
+  - JP
+  - SG
+  - KR
+  - US
+  - HK
+  - Fast
+- name: Gemini
+  type: select
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/gemini-color.png
+  proxies:
+  - Gemini-Auto
+  - TW
+  - JP
+  - SG
+  - KR
+  - US
+- name: Social
+  type: fallback
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/brave-color.png
+  proxies:
+  - HK
+  - TW
+  - SG
+  - JP
+  - US
+  - Fast
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+- name: Github
+  type: select
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/copilot-color.png
+  proxies:
+  - TW
+  - HK
+  - JP
+  - SG
+  - Fast
+- name: Gemini-Auto
+  type: fallback
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/vertexai-color.png
+  proxies:
+  - TW
+  - JP
+  - SG
+  - KR
+  - US
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+- name: KR
+  type: fallback
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/upstage-color.png
+  proxies:
+  - KR-IN
+  - KR-OUT
+  - Fast
+  - CF-Backup
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+- name: SG
+  type: fallback
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/qwen-color.png
+  proxies:
+  - SG-IN
+  - SG-OUT
+  - Fast
+  - CF-Backup
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+- name: JP
+  type: fallback
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/sakana-color.png
+  proxies:
+  - JP-IN
+  - JP-OUT
+  - Fast
+  - CF-Backup
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+- name: TW
+  type: fallback
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/tencent-color.png
+  proxies:
+  - TW-IN
+  - TW-OUT
+  - Fast
+  - CF-Backup
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+- name: HK
+  type: fallback
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/huawei-color.png
+  proxies:
+  - HK-IN
+  - HK-OUT
+  - Fast
+  - CF-Backup
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+- name: US
+  type: fallback
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/meta-color.png
+  proxies:
+  - US-IN
+  - US-OUT
+  - Fast
+  - CF-Backup
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+- name: KR-OUT
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/sensenova-color.png
+  filter: ^OUT-KR-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 300
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: KR-IN
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/hunyuan-color.png
+  filter: ^IN-KR-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: SG-OUT
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/yi-color.png
+  filter: ^OUT-SG-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 300
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: SG-IN
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/zhipu-color.png
+  filter: ^IN-SG-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: JP-OUT
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/stepfun-color.png
+  filter: ^OUT-JP-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 300
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: JP-IN
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/minimax-color.png
+  filter: ^IN-JP-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: TW-OUT
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/doubao-color.png
+  filter: ^OUT-TW-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 300
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: TW-IN
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/gemma-color.png
+  filter: ^IN-TW-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: HK-OUT
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/longcat-color.png
+  filter: ^OUT-HK-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 300
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: HK-IN
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/chatglm-color.png
+  filter: ^IN-HK-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: US-OUT
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/deepseek-color.png
+  filter: ^OUT-US-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 300
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: US-IN
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/perplexity-color.png
+  filter: ^IN-US-
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 180
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: Fast
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/lobehub-color.png
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 300
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+  exclude-filter: -CF$
+- name: CF-Backup
+  type: url-test
+  include-all: true
+  icon: https://testingcf.jsdelivr.net/gh/lobehub/lobe-icons@master/packages/static-png/light/workers-color.png
+  filter: -CF$
+  url: https://www.gstatic.com/generate_204
+  expected-status: 204
+  timeout: 3000
+  interval: 600
+  max-failed-times: 3
+  lazy: true
+  tolerance: 80
+
+rules:
+- DOMAIN-SUFFIX,xn--ngstr-lra8j.com,DIRECT
+- DOMAIN-SUFFIX,shanhai.you,DIRECT
+- RULE-SET,geoip-private,DIRECT,no-resolve
+- DOMAIN-SUFFIX,argotunnel.com,Proxy
+- DOMAIN-SUFFIX,cftunnel.com,Proxy
+- DOMAIN-SUFFIX,media.micu.hk,AI
+- DOMAIN-SUFFIX,micu.hk,DIRECT
+- AND,((NETWORK,UDP),(DST-PORT,443),(OR,((RULE-SET,Github),(RULE-SET,Community),(RULE-SET,Gemini),(RULE-SET,AI),(RULE-SET,Proxy)))),REJECT-DROP
+- RULE-SET,Github,Github
+- RULE-SET,Community,Social
+- RULE-SET,Gemini,Gemini
+- RULE-SET,AI,AI
+- RULE-SET,Direct,DIRECT
+- RULE-SET,Proxy,Proxy
+- RULE-SET,geoip-telegram,Proxy,no-resolve
+- RULE-SET,geoip-google,AI,no-resolve
+- RULE-SET,geoip-cn,DIRECT,no-resolve
+- MATCH,Match
+
+rule-providers:
+  Github:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/Github.mrs
+    url: https://testingcf.jsdelivr.net/gh/purecores/Config@main/compilation/mihomo/Github.mrs
+  Community:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/Community.mrs
+    url: https://testingcf.jsdelivr.net/gh/purecores/Config@main/compilation/mihomo/Community.mrs
+  Gemini:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/Gemini.mrs
+    url: https://testingcf.jsdelivr.net/gh/purecores/Config@main/compilation/mihomo/Gemini.mrs
+  AI:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/AI.mrs
+    url: https://testingcf.jsdelivr.net/gh/purecores/Config@main/compilation/mihomo/AI.mrs
+  Direct:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/Direct.mrs
+    url: https://testingcf.jsdelivr.net/gh/purecores/Config@main/compilation/mihomo/Direct.mrs
+  Proxy:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    path: ./rules/Proxy.mrs
+    url: https://testingcf.jsdelivr.net/gh/purecores/Config@main/compilation/mihomo/Proxy.mrs
+  geoip-private:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/geoip-private.mrs
+    url: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs
+  geoip-telegram:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/geoip-telegram.mrs
+    url: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs
+  geoip-google:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/geoip-google.mrs
+    url: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.mrs
+  geoip-cn:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    path: ./rules/geoip-cn.mrs
+    url: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs
+
+mixed-port: 7890
+mode: rule
+log-level: warning
+bind-address: '*'
+ipv6: false
+allow-lan: true
+unified-delay: true
+tcp-concurrent: true
+keep-alive-idle: 600
+keep-alive-interval: 15
+find-process-mode: 'off'
+etag-support: true
+profile:
+  store-selected: true
+  store-fake-ip: true
+geodata-mode: false
+geodata-loader: memconservative
+geo-auto-update: false
+geo-update-interval: 0
+geox-url:
+  geoip: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip-lite.dat
+  geosite: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat
+  mmdb: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.metadb
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  force-dns-mapping: true
+  override-destination: true
+  skip-domain:
+  - +.push.apple.com
+  - +.apple.com
+  - Mijia Cloud
+  - +.oray.com
+  sniff:
+    HTTP:
+      ports:
+      - 80
+      - 8080-8880
+      override-destination: true
+    TLS:
+      ports:
+      - 443
+      - 8443
+      override-destination: true
+    QUIC:
+      ports:
+      - 443
+      override-destination: true
+dns:
+  enable: true
+  cache-algorithm: arc
+  ipv6: false
+  prefer-h3: false
+  enhanced-mode: fake-ip
+  listen: '[::]:1053'
+  use-hosts: false
+  use-system-hosts: false
+  respect-rules: false
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+  - RULE-SET:Direct
+  - +.lan
+  - +.local
+  - +.arpa
+  - +.sh-cloudflare.sbs
+  - +.shanhai.you
+  - +.dingzhi01.cfd
+  - +.market.xiaomi.com
+  - +.msftncsi.com
+  - +.msftconnecttest.com
+  - +.srv.nintendo.net
+  - +.stun.playstation.net
+  - xbox.*.microsoft.com
+  - +.xboxlive.com
+  - +.battlenet.com.cn
+  - +.battlenet.com
+  - +.wotgame.cn
+  - +.wggames.cn
+  - +.wowsgame.cn
+  - +.wargaming.net
+  - time.*.com
+  - time.*.gov
+  - time.*.edu.cn
+  - time.*.apple.com
+  - ntp.*.com
+  - +.pool.ntp.org
+  - stun.*.*
+  - +.*.stun.*
+  - +.gstatic.com
+  - +.connectivitycheck.gstatic.com
+  - connectivitycheck.platform.hicloud.com
+  - cp.cloudflare.com
+  - captive.apple.com
+  - +.mi.com
+  - +.idqqimg.com
+  - +.heytapdownload.com
+  - +.heytapmobile.com
+  - +.heytapcs.com
+  - +.oppo.com
+  - +.oppomobile.com
+  - +.vivo.com.cn
+  - +.hicloud.com
+  - +.argotunnel.com
+  - +.cftunnel.com
+  default-nameserver:
+  - 223.5.5.5
+  - 119.29.29.29
+  proxy-server-nameserver:
+  - https://dns01.shanhai.you:16666/dns-query
+  - https://dns02.shanhai.you:16666/dns-query
+  - https://120.76.130.89:16666/dns-query
+  - https://47.99.65.147:16666/dns-query
+  direct-nameserver:
+  - 223.5.5.5
+  - 119.29.29.29
+  - https://223.5.5.5/dns-query
+  direct-nameserver-follow-policy: false
+  nameserver:
+  - 223.5.5.5#DIRECT
+  - 119.29.29.29#DIRECT
+  - https://223.5.5.5/dns-query#DIRECT
+  nameserver-policy:
+    +.sh-cloudflare.sbs:
+    - https://dns01.shanhai.you:16666/dns-query
+    - https://dns02.shanhai.you:16666/dns-query
+    - https://120.76.130.89:16666/dns-query
+    - https://47.99.65.147:16666/dns-query
+    +.shanhai.you:
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+    - https://223.5.5.5/dns-query#DIRECT
+    +.dingzhi01.cfd:
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+    - https://223.5.5.5/dns-query#DIRECT
+    rule-set:Direct:
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+    - https://223.5.5.5/dns-query#DIRECT
+    rule-set:Github:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+    rule-set:Community:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+    rule-set:Gemini:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+    rule-set:AI:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+    rule-set:Proxy:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+    domain:micu.hk:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+redir-port: 7891
+tproxy-port: 7892
+port: 8080
+socks-port: 1080
+tproxy-mark: 128
+external-controller: '[::]:9090'
+external-ui: ./ui
+external-ui-name: Zashboard
+external-ui-url: https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip
+tun:
+  enable: false
+  stack: mixed
+  device: nikki
+  mtu: 1500
+  udp: true
+  strict-route: true
+  auto-route: false
+  auto-redirect: false
+  auto-detect-interface: false
+  disable-icmp-forwarding: true

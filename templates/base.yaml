@@ -1,0 +1,132 @@
+mixed-port: 7890
+mode: rule
+log-level: warning
+bind-address: "*"
+ipv6: false
+allow-lan: true
+
+unified-delay: true
+tcp-concurrent: true
+keep-alive-idle: 600
+keep-alive-interval: 15
+find-process-mode: "off"
+etag-support: true
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+geodata-mode: false
+geodata-loader: memconservative
+geo-auto-update: false
+geo-update-interval: 0
+geox-url:
+  geoip: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip-lite.dat
+  geosite: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat
+  mmdb: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.metadb
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  force-dns-mapping: true
+  override-destination: true
+  skip-domain:
+    - +.push.apple.com
+    - +.apple.com
+    - Mijia Cloud
+    - +.oray.com
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+      override-destination: true
+    QUIC:
+      ports: [443]
+      override-destination: true
+
+dns:
+  enable: true
+  cache-algorithm: arc
+  ipv6: false
+  prefer-h3: false
+  enhanced-mode: fake-ip
+  listen: "0.0.0.0:1053"
+  use-hosts: false
+  use-system-hosts: false
+  respect-rules: false
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - RULE-SET:Direct
+    - +.lan
+    - +.local
+    - +.arpa
+    - +.sh-cloudflare.sbs
+    - +.shanhai.you
+    - +.dingzhi01.cfd
+    - +.market.xiaomi.com
+    - +.msftncsi.com
+    - +.msftconnecttest.com
+    - +.srv.nintendo.net
+    - +.stun.playstation.net
+    - xbox.*.microsoft.com
+    - +.xboxlive.com
+    - +.battlenet.com.cn
+    - +.battlenet.com
+    - +.wotgame.cn
+    - +.wggames.cn
+    - +.wowsgame.cn
+    - +.wargaming.net
+    - time.*.com
+    - time.*.gov
+    - time.*.edu.cn
+    - time.*.apple.com
+    - ntp.*.com
+    - +.pool.ntp.org
+    - stun.*.*
+    - +.*.stun.*
+    - +.gstatic.com
+    - +.connectivitycheck.gstatic.com
+    - connectivitycheck.platform.hicloud.com
+    - cp.cloudflare.com
+    - captive.apple.com
+    - +.mi.com
+    - +.idqqimg.com
+    - +.heytapdownload.com
+    - +.heytapmobile.com
+    - +.heytapcs.com
+    - +.oppo.com
+    - +.oppomobile.com
+    - +.vivo.com.cn
+    - +.hicloud.com
+    - +.argotunnel.com
+    - +.cftunnel.com
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - https://dns01.shanhai.you:16666/dns-query
+    - https://dns02.shanhai.you:16666/dns-query
+    - https://120.76.130.89:16666/dns-query
+    - https://47.99.65.147:16666/dns-query
+  direct-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    - https://223.5.5.5/dns-query
+  direct-nameserver-follow-policy: false
+  nameserver:
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+    - https://223.5.5.5/dns-query#DIRECT
+  nameserver-policy:
+    "+.sh-cloudflare.sbs": __PROXY_DNS__
+    "+.shanhai.you": __CN_DNS__
+    "+.dingzhi01.cfd": __CN_DNS__
+    rule-set:Direct: __CN_DNS__
+    rule-set:Github: __FOREIGN_DNS__
+    rule-set:Community: __FOREIGN_DNS__
+    rule-set:Gemini: __FOREIGN_DNS__
+    rule-set:AI: __FOREIGN_DNS__
+    rule-set:Proxy: __FOREIGN_DNS__
+    domain:micu.hk: __FOREIGN_DNS__

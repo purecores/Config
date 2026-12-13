@@ -1,0 +1,22 @@
+redir-port: 7891
+tproxy-port: 7892
+port: 8080
+socks-port: 1080
+tproxy-mark: 0x80
+external-controller: "[::]:9090"
+external-ui: ./ui
+external-ui-name: Zashboard
+external-ui-url: https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip
+tun:
+  enable: false
+  stack: mixed
+  device: nikki
+  mtu: 1500
+  udp: true
+  strict-route: true
+  auto-route: false
+  auto-redirect: false
+  auto-detect-interface: false
+  disable-icmp-forwarding: true
+dns:
+  listen: "[::]:1053"

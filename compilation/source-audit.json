@@ -1,0 +1,635 @@
+{
+  "sources": [
+    {
+      "consumer": "mihomo",
+      "category": "Github",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.yaml",
+      "sha256": "d13336c90dca1e73ab42da19c865e2e7f116d5288d061bc1bf9597fbc411d623",
+      "source_rules": 66
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Github",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/jsdelivr.yaml",
+      "sha256": "131a02830a115a4345d0aedd24c5dfd4718843dcd935d5d420ee0c3c03ce3d3e",
+      "source_rules": 3
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Github",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-dev.yaml",
+      "sha256": "c278c8ae186b06c540dcb94f949d0c875d223d5c11cc016a7740d2bf321775b4",
+      "source_rules": 705
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Community",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/x.yaml",
+      "sha256": "7ad12e275c3b587e05441692bb28fe5e24ae8e2952829c360da08df629a37d77",
+      "source_rules": 28
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Community",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.yaml",
+      "sha256": "f9a29e5feefa0ff76887c7a8a3d581e68fef0df06b3fdb3173905b557c319ed3",
+      "source_rules": 12
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Gemini",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.yaml",
+      "sha256": "0acb822a8475f1fdab9d183570c58a7c32e69104c61bcf18242053d0ffa59620",
+      "source_rules": 57
+    },
+    {
+      "consumer": "mihomo",
+      "category": "AI",
+      "url": "local://personal/ai.yaml",
+      "sha256": "f5980a37ebea51d086be3d4f7d78a4bee66986fc7ebb4015be6cb49b6f2a2bef",
+      "source_rules": 21
+    },
+    {
+      "consumer": "mihomo",
+      "category": "AI",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.yaml",
+      "sha256": "86b952c619431df4bafb58b83b81b6ddbba9202d96494c98672738f985f08153",
+      "source_rules": 28
+    },
+    {
+      "consumer": "mihomo",
+      "category": "AI",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.yaml",
+      "sha256": "ff53ece5feaab75a13455c467ff405f036a774a4c95cc068316500ebf9d78496",
+      "source_rules": 21
+    },
+    {
+      "consumer": "mihomo",
+      "category": "AI",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/perplexity.yaml",
+      "sha256": "d86f0c26d28c0ed0b77b4fd9365b8a648233370c295588fa34a86ba853870d5a",
+      "source_rules": 5
+    },
+    {
+      "consumer": "mihomo",
+      "category": "AI",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.yaml",
+      "sha256": "b77369b5d678a5aed5f24ff5f0a451ea53aef5e9db2ac6c4d33bbd86353275e2",
+      "source_rules": 237
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.yaml",
+      "sha256": "7f396a73bf5c01725cf4a51e6089239491a0d8cb3c808bd1c524d78391221440",
+      "source_rules": 132
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "local://personal/personaluse-d.yaml",
+      "sha256": "e40f58d7bc2a248a9fd221550720b4e60f39dfbd8512912a4cb1d1120464fbe1",
+      "source_rules": 30
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/mihoyo-cn.yaml",
+      "sha256": "ff0eb2848cdff5e422a67ec8ad9635a60f2510fe6df1f194007062bafe24c36d",
+      "source_rules": 16
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games-cn.yaml",
+      "sha256": "509d5cee3fd559754bdf531d49d2da20ef57468bf4b980f489d1ae480c594f1d",
+      "source_rules": 197
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare-cn.yaml",
+      "sha256": "8872794c8dbd92fb85f4db34e49227510cdda315e4befd12812be1b502a68073",
+      "source_rules": 19
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.yaml",
+      "sha256": "97a0f9d9d843280516f88ee6473cf76c50ffd4c819680b9512b1de9d0335d928",
+      "source_rules": 165
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-cn.yaml",
+      "sha256": "02137f62d4e1bded77f475e13e49b3bd83ec3c510c9c3452632367f75f2a803b",
+      "source_rules": 112
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-dev-cn.yaml",
+      "sha256": "d914d24a184de4a39f6b110a8473170d104451d17dd09992aab18eee60377289",
+      "source_rules": 135
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cdn-cn.yaml",
+      "sha256": "e4bae78307b6a9fcc2f3abb89e7c6ee77511769848f2300a95e8b4b47545220d",
+      "source_rules": 99
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-wiki-cn.yaml",
+      "sha256": "d62761131d93b5079fc4d201f56b7ed8331dede7cee29ee8134189c3d21a9e23",
+      "source_rules": 15
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ntp-cn.yaml",
+      "sha256": "5e0a3417f87238421a2141c25f340f1dcd5d9770c4146ab4c8c77431e6cd357d",
+      "source_rules": 23
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft@cn.yaml",
+      "sha256": "26fa5d8cda37ec25e23262cd3529a1b4a7b89147d16e821521cd111e243a6d74",
+      "source_rules": 189
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.yaml",
+      "sha256": "0681b5fe90979c22cb6165f9b33e8bd451bbbe26e0537bd9bcc1fa69f437f6a9",
+      "source_rules": 19
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-game-platforms-download.yaml",
+      "sha256": "7c817090cb6a7e763439d9615ab5198b35a7db584e6d1562dba4bb85afa4c49d",
+      "source_rules": 492
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.yaml",
+      "sha256": "f03c301bc6ef21349da52b377e164aa1518f5549188575bc08b4e4436651b620",
+      "source_rules": 110177
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "local://personal/personaluse-p.yaml",
+      "sha256": "565195319d34bb08f814722745284d8b82236741f19086402b58e27da3c12358",
+      "source_rules": 49
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cdn-!cn.yaml",
+      "sha256": "6d013345cb2924a2194682ee823667ffbd81d06b99e1f6d089c8b672e4d29be3",
+      "source_rules": 197
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bilibili@!cn.yaml",
+      "sha256": "1d0d532db94cf0d6e0fdb9bac8a2b60a7b9c34bdf9afd193873387585a195e72",
+      "source_rules": 4
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bytedance@!cn.yaml",
+      "sha256": "48236dc4d7971562913d323c6362ce473729e0650673393c661ed0c695e6306d",
+      "source_rules": 55
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.yaml",
+      "sha256": "ec32854438b8ad4e2f2f2ee0d578834c667f1d0cec4c82357e34629452d2fc5d",
+      "source_rules": 178
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/discord.yaml",
+      "sha256": "b066c5e8bcf3f5ceb00eac510414cbd3b61b36485f2aed0a672e07f6a50a6f17",
+      "source_rules": 28
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.yaml",
+      "sha256": "47ad4e79ea85ae5c2d31cd9b8d7d9e5206cc09d371dba11d8d20e10d9da720c9",
+      "source_rules": 61
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.yaml",
+      "sha256": "4712014d6fcb434daf8b03b4740e37445109b42bc0e824f6acbce733ef92abb0",
+      "source_rules": 21
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.yaml",
+      "sha256": "b2b4fcc35c998f785afea8e10f1475aa9fcde94c86b0d3f17e552b08f16e38c7",
+      "source_rules": 760
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare.yaml",
+      "sha256": "e9e9928f3b951309627d7b3e3f25bb6a3115a4f959bdb2b9b464127a32377fe8",
+      "source_rules": 76
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.yaml",
+      "sha256": "a568269f8f132227d2c2667ca9a38a827d37e0855e636945ffde24e38b44fc55",
+      "source_rules": 1085
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-play.yaml",
+      "sha256": "83278227cf1b6505abffec3f5f20ad771d524b8e7620e4c748dc5ef98b6e69ca",
+      "source_rules": 8
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.yaml",
+      "sha256": "78cb3b3f998be47819cedc875843e7d425d362e7daf0e063edd2944b0134b255",
+      "source_rules": 4470
+    },
+    {
+      "consumer": "mihomo",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.yaml",
+      "sha256": "da61f312bc7705e2f05be5f3e5acef5f0e4930518f93f4ffe1345467f800eb47",
+      "source_rules": 27261
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "AI",
+      "url": "local://personal/ai.yaml",
+      "sha256": "f5980a37ebea51d086be3d4f7d78a4bee66986fc7ebb4015be6cb49b6f2a2bef",
+      "source_rules": 21
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "AI",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.yaml",
+      "sha256": "86b952c619431df4bafb58b83b81b6ddbba9202d96494c98672738f985f08153",
+      "source_rules": 28
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "AI",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.yaml",
+      "sha256": "ff53ece5feaab75a13455c467ff405f036a774a4c95cc068316500ebf9d78496",
+      "source_rules": 21
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "AI",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/perplexity.yaml",
+      "sha256": "d86f0c26d28c0ed0b77b4fd9365b8a648233370c295588fa34a86ba853870d5a",
+      "source_rules": 5
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "AI",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.yaml",
+      "sha256": "b77369b5d678a5aed5f24ff5f0a451ea53aef5e9db2ac6c4d33bbd86353275e2",
+      "source_rules": 237
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Community",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/x.yaml",
+      "sha256": "7ad12e275c3b587e05441692bb28fe5e24ae8e2952829c360da08df629a37d77",
+      "source_rules": 28
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Community",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.yaml",
+      "sha256": "f9a29e5feefa0ff76887c7a8a3d581e68fef0df06b3fdb3173905b557c319ed3",
+      "source_rules": 12
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.yaml",
+      "sha256": "7f396a73bf5c01725cf4a51e6089239491a0d8cb3c808bd1c524d78391221440",
+      "source_rules": 132
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "local://personal/personaluse-d.yaml",
+      "sha256": "e40f58d7bc2a248a9fd221550720b4e60f39dfbd8512912a4cb1d1120464fbe1",
+      "source_rules": 30
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/mihoyo-cn.yaml",
+      "sha256": "ff0eb2848cdff5e422a67ec8ad9635a60f2510fe6df1f194007062bafe24c36d",
+      "source_rules": 16
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games-cn.yaml",
+      "sha256": "509d5cee3fd559754bdf531d49d2da20ef57468bf4b980f489d1ae480c594f1d",
+      "source_rules": 197
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare-cn.yaml",
+      "sha256": "8872794c8dbd92fb85f4db34e49227510cdda315e4befd12812be1b502a68073",
+      "source_rules": 19
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.yaml",
+      "sha256": "97a0f9d9d843280516f88ee6473cf76c50ffd4c819680b9512b1de9d0335d928",
+      "source_rules": 165
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-cn.yaml",
+      "sha256": "02137f62d4e1bded77f475e13e49b3bd83ec3c510c9c3452632367f75f2a803b",
+      "source_rules": 112
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-dev-cn.yaml",
+      "sha256": "d914d24a184de4a39f6b110a8473170d104451d17dd09992aab18eee60377289",
+      "source_rules": 135
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cdn-cn.yaml",
+      "sha256": "e4bae78307b6a9fcc2f3abb89e7c6ee77511769848f2300a95e8b4b47545220d",
+      "source_rules": 99
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-wiki-cn.yaml",
+      "sha256": "d62761131d93b5079fc4d201f56b7ed8331dede7cee29ee8134189c3d21a9e23",
+      "source_rules": 15
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ntp-cn.yaml",
+      "sha256": "5e0a3417f87238421a2141c25f340f1dcd5d9770c4146ab4c8c77431e6cd357d",
+      "source_rules": 23
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft@cn.yaml",
+      "sha256": "26fa5d8cda37ec25e23262cd3529a1b4a7b89147d16e821521cd111e243a6d74",
+      "source_rules": 189
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.yaml",
+      "sha256": "0681b5fe90979c22cb6165f9b33e8bd451bbbe26e0537bd9bcc1fa69f437f6a9",
+      "source_rules": 19
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-game-platforms-download.yaml",
+      "sha256": "7c817090cb6a7e763439d9615ab5198b35a7db584e6d1562dba4bb85afa4c49d",
+      "source_rules": 492
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Direct",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.yaml",
+      "sha256": "f03c301bc6ef21349da52b377e164aa1518f5549188575bc08b4e4436651b620",
+      "source_rules": 110177
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Gemini",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.yaml",
+      "sha256": "0acb822a8475f1fdab9d183570c58a7c32e69104c61bcf18242053d0ffa59620",
+      "source_rules": 57
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "geocn",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.yaml",
+      "sha256": "24c86a353242273356d7a7ef71f45f534830fbd4ae408370b6735b4651f733a5",
+      "source_rules": 5431
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Github",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.yaml",
+      "sha256": "d13336c90dca1e73ab42da19c865e2e7f116d5288d061bc1bf9597fbc411d623",
+      "source_rules": 66
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Github",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/jsdelivr.yaml",
+      "sha256": "131a02830a115a4345d0aedd24c5dfd4718843dcd935d5d420ee0c3c03ce3d3e",
+      "source_rules": 3
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Github",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-dev.yaml",
+      "sha256": "c278c8ae186b06c540dcb94f949d0c875d223d5c11cc016a7740d2bf321775b4",
+      "source_rules": 705
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "local://personal/personaluse-p.yaml",
+      "sha256": "565195319d34bb08f814722745284d8b82236741f19086402b58e27da3c12358",
+      "source_rules": 49
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cdn-!cn.yaml",
+      "sha256": "6d013345cb2924a2194682ee823667ffbd81d06b99e1f6d089c8b672e4d29be3",
+      "source_rules": 197
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bilibili@!cn.yaml",
+      "sha256": "1d0d532db94cf0d6e0fdb9bac8a2b60a7b9c34bdf9afd193873387585a195e72",
+      "source_rules": 4
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bytedance@!cn.yaml",
+      "sha256": "48236dc4d7971562913d323c6362ce473729e0650673393c661ed0c695e6306d",
+      "source_rules": 55
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.yaml",
+      "sha256": "ec32854438b8ad4e2f2f2ee0d578834c667f1d0cec4c82357e34629452d2fc5d",
+      "source_rules": 178
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/discord.yaml",
+      "sha256": "b066c5e8bcf3f5ceb00eac510414cbd3b61b36485f2aed0a672e07f6a50a6f17",
+      "source_rules": 28
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.yaml",
+      "sha256": "47ad4e79ea85ae5c2d31cd9b8d7d9e5206cc09d371dba11d8d20e10d9da720c9",
+      "source_rules": 61
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.yaml",
+      "sha256": "4712014d6fcb434daf8b03b4740e37445109b42bc0e824f6acbce733ef92abb0",
+      "source_rules": 21
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.yaml",
+      "sha256": "b2b4fcc35c998f785afea8e10f1475aa9fcde94c86b0d3f17e552b08f16e38c7",
+      "source_rules": 760
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare.yaml",
+      "sha256": "e9e9928f3b951309627d7b3e3f25bb6a3115a4f959bdb2b9b464127a32377fe8",
+      "source_rules": 76
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.yaml",
+      "sha256": "a568269f8f132227d2c2667ca9a38a827d37e0855e636945ffde24e38b44fc55",
+      "source_rules": 1085
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-play.yaml",
+      "sha256": "83278227cf1b6505abffec3f5f20ad771d524b8e7620e4c748dc5ef98b6e69ca",
+      "source_rules": 8
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.yaml",
+      "sha256": "78cb3b3f998be47819cedc875843e7d425d362e7daf0e063edd2944b0134b255",
+      "source_rules": 4470
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Proxy",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.yaml",
+      "sha256": "da61f312bc7705e2f05be5f3e5acef5f0e4930518f93f4ffe1345467f800eb47",
+      "source_rules": 27261
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Telegram",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.yaml",
+      "sha256": "4712014d6fcb434daf8b03b4740e37445109b42bc0e824f6acbce733ef92abb0",
+      "source_rules": 21
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "Telegram",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.yaml",
+      "sha256": "12a1e7bd189fc23db25e9ac45f3bb8e9a5978048541a0358a46ef72b110812ae",
+      "source_rules": 12
+    }
+  ],
+  "outputs": {
+    "GeoSite.dat": {
+      "bytes": 2583246,
+      "sha256": "90add5c8d045eaca446165d7b3aed312562683c3677c3e1268cfc76a93b42652"
+    },
+    "GeoIP.dat": {
+      "bytes": 131958,
+      "sha256": "c670e7b66e3f7c913f687fbd555de0a5b6f0a99cb1ea61e07d58ec8bc94e101f"
+    },
+    "AI.list": {
+      "rules": 254,
+      "bytes": 8044,
+      "sha256": "e74cd138e7ff6f0d345d2eb5fcdd06b866b78dfc9790ac420be409cf3a62e85d"
+    },
+    "Community.list": {
+      "rules": 40,
+      "bytes": 1105,
+      "sha256": "90d6563a7f3a44c9b69ad8606dbb5d1f412701df58ff45646d915f52e69fac71"
+    },
+    "Direct.list": {
+      "rules": 111028,
+      "bytes": 2969338,
+      "sha256": "af7b812d1d60d54eacd9fdc2b14c8047f9445096ad07d38cf6e8ae3709661812"
+    },
+    "Gemini.list": {
+      "rules": 57,
+      "bytes": 2213,
+      "sha256": "ac955c1d8ee75dfca3a468c1444223705bbc54f19374d11cc701c4a0dee8ec92"
+    },
+    "geocn.list": {
+      "rules": 5431,
+      "bytes": 131996,
+      "sha256": "ad0a82176b44fe1e21a7377e2d905e6d6cbd4a9a84c4806c476afc3b059d2e35"
+    },
+    "Github.list": {
+      "rules": 676,
+      "bytes": 20676,
+      "sha256": "3ccfb28329c31bd26c1566d6857a29d7baea9409432d23579e317175303da508"
+    },
+    "Proxy.list": {
+      "rules": 26855,
+      "bytes": 765984,
+      "sha256": "ffefe61317c9def62188975eb1aff60c6bbd4446332d3aaf5ceef341c3ede86f"
+    },
+    "Telegram.list": {
+      "rules": 33,
+      "bytes": 839,
+      "sha256": "88d84ffbfb98a91d8512fb98293c57838cf0df813ca88f6209ebbe540f6d5e30"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - ".github/**"
+      - "scripts/**"
+      - "templates/**"
+      - "rules/**"
+      - "worker/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "shadowrocket.conf"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install --disable-pip-version-check --quiet -r requirements.txt
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Privacy leak check on public dist skeletons
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          uuid_re = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
+          for p in Path("dist").glob("config*.yaml"):
+              txt = p.read_text(encoding="utf-8")
+              assert not uuid_re.search(txt), f"Plaintext UUID leaked in {p}!"
+              assert "# __ENCRYPTED_PROXIES__" in txt, f"Missing placeholder in {p}!"
+          print("Privacy check passed: zero plaintext nodes in public files.")
+          PY
+      - name: Shell syntax & actionlint
+        run: |
+          set -euo pipefail
+          for s in Nikki_Installer/*.sh; do bash -n "$s"; done
+          curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz | tar -xz -C /tmp actionlint
+          /tmp/actionlint -color

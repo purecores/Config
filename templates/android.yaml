@@ -1,0 +1,4 @@
+allow-lan: false
+keep-alive-interval: 30
+dns:
+  listen: "127.0.0.1:1053"

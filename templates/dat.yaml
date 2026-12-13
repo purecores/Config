@@ -1,0 +1,38 @@
+external-controller: "0.0.0.0:9090"
+external-controller-tls: "0.0.0.0:9443"
+external-ui: ./ui
+external-ui-name: Zashboard
+external-ui-url: https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip
+geodata-mode: true
+geo-auto-update: true
+geo-update-interval: 24
+geox-url:
+  geoip: https://testingcf.jsdelivr.net/gh/__RULES_REPO__@main/compilation/GeoIP.dat
+  geosite: https://testingcf.jsdelivr.net/gh/__RULES_REPO__@main/compilation/GeoSite.dat
+  mmdb: https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.metadb
+tun:
+  enable: true
+  stack: system
+  device: mihomo
+  mtu: 1500
+  gso: true
+  gso-max-size: 65536
+  udp: true
+  strict-route: true
+  endpoint-independent-nat: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+  auto-route: true
+  auto-detect-interface: true
+  inet4-route-exclude-address:
+    - 10.0.0.0/8
+    - 100.64.0.0/10
+    - 127.0.0.0/8
+    - 169.254.0.0/16
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 224.0.0.0/4
+dns:
+  fake-ip-filter-mode: blacklist
+  use-geosite: true

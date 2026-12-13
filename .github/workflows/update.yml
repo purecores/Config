@@ -1,0 +1,91 @@
+name: update
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "What to update (all / rules / configs)"
+        default: "all"
+        type: choice
+        options: [all, rules, configs]
+  schedule:
+    - cron: "0 18 * * *" # Daily 02:00 CST (UTC+8)
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "templates/**"
+      - "rules/**"
+      - "requirements.txt"
+      - ".github/workflows/update.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MIHOMO_VERSION: v1.19.34
+      RULES_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - run: python -m pip install --disable-pip-version-check --quiet -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+
+      - name: Install Mihomo (${{ env.MIHOMO_VERSION }})
+        if: inputs.target != 'configs'
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-amd64-v1-${MIHOMO_VERSION}.gz" | gunzip > /tmp/mihomo
+          chmod +x /tmp/mihomo
+          /tmp/mihomo -v
+
+      - name: Build & validate rules (Mihomo MRS, GeoSite/GeoIP.dat, Shadowrocket)
+        if: inputs.target != 'configs'
+        run: python scripts/rules.py --mihomo /tmp/mihomo
+
+      - name: Build public client skeletons & AES-256-GCM encrypted nodes
+        if: inputs.target != 'rules'
+        env:
+          SHANHAI_EMAIL: ${{ secrets.SHANHAI_EMAIL }}
+          SHANHAI_PASSWORD: ${{ secrets.SHANHAI_PASSWORD }}
+          SUB_URL_SHANHAI: ${{ secrets.SUB_URL_SHANHAI }}
+          SUB_URL_KENDEJI: ${{ secrets.SUB_URL_KENDEJI }}
+          NODES_CRYPTO_KEY: ${{ secrets.NODES_CRYPTO_KEY }}
+        run: python scripts/configs.py --out-dir dist
+
+      - name: Commit, push, and purge jsDelivr CDN
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          git add compilation dist
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: auto-update rules & encrypted configs"
+          for i in 1 2 3; do
+            git push origin HEAD:main && break
+            git pull --rebase origin main
+            sleep $((i * 3))
+          done
+          for p in compilation/mihomo/Direct.mrs compilation/mihomo/Proxy.mrs compilation/mihomo/Github.mrs compilation/mihomo/AI.mrs compilation/mihomo/Gemini.mrs compilation/mihomo/Community.mrs compilation/GeoSite.dat compilation/GeoIP.dat compilation/shadowrocket/Direct.list compilation/shadowrocket/Proxy.list compilation/shadowrocket/geocn.list; do
+            curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/${p}" >/dev/null || true
+          done

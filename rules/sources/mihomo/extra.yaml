@@ -1,0 +1,11 @@
+sites:
+- name: CN
+  urls:
+  - https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geosite/cn.yaml
+- name: TELEGRAM
+  urls:
+  - https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.yaml
+ips:
+- name: PRIVATE
+  urls:
+  - https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/private.yaml
