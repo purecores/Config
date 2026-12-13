@@ -510,7 +510,6 @@ dns:
   ipv6: false
   prefer-h3: false
   enhanced-mode: fake-ip
-  listen: 127.0.0.1:1053
   use-hosts: false
   use-system-hosts: false
   respect-rules: false
