@@ -443,13 +443,6 @@
     },
     {
       "consumer": "shadowrocket",
-      "category": "geocn",
-      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.yaml",
-      "sha256": "24c86a353242273356d7a7ef71f45f534830fbd4ae408370b6735b4651f733a5",
-      "source_rules": 5431
-    },
-    {
-      "consumer": "shadowrocket",
       "category": "Github",
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.yaml",
       "sha256": "d13336c90dca1e73ab42da19c865e2e7f116d5288d061bc1bf9597fbc411d623",
@@ -580,6 +573,13 @@
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.yaml",
       "sha256": "12a1e7bd189fc23db25e9ac45f3bb8e9a5978048541a0358a46ef72b110812ae",
       "source_rules": 12
+    },
+    {
+      "consumer": "shadowrocket",
+      "category": "geocn",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.yaml",
+      "sha256": "24c86a353242273356d7a7ef71f45f534830fbd4ae408370b6735b4651f733a5",
+      "source_rules": 5431
     }
   ],
   "outputs": {
@@ -611,11 +611,6 @@
       "bytes": 2213,
       "sha256": "ac955c1d8ee75dfca3a468c1444223705bbc54f19374d11cc701c4a0dee8ec92"
     },
-    "geocn.list": {
-      "rules": 5431,
-      "bytes": 131996,
-      "sha256": "ad0a82176b44fe1e21a7377e2d905e6d6cbd4a9a84c4806c476afc3b059d2e35"
-    },
     "Github.list": {
       "rules": 676,
       "bytes": 20676,
@@ -630,6 +625,11 @@
       "rules": 33,
       "bytes": 839,
       "sha256": "88d84ffbfb98a91d8512fb98293c57838cf0df813ca88f6209ebbe540f6d5e30"
+    },
+    "geocn.list": {
+      "rules": 5431,
+      "bytes": 131996,
+      "sha256": "ad0a82176b44fe1e21a7377e2d905e6d6cbd4a9a84c4806c476afc3b059d2e35"
     }
   }
 }
