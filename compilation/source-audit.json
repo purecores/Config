@@ -500,8 +500,8 @@
   ],
   "outputs": {
     "GeoSite.dat": {
-      "bytes": 718679,
-      "sha256": "40399f778d8bc455d37cd1cb65bf333a32e2e80c41a2380f74dac5e6593d1d1a"
+      "bytes": 718985,
+      "sha256": "8bbccd35f97354ccfd16461ef2e98ed7e293e1ded2a7d5f45ce8e2146fee7ca4"
     },
     "GeoIP.dat": {
       "bytes": 131958,
@@ -518,9 +518,9 @@
       "sha256": "914c4d808490a3003b9c1944eda652cc0938f4110632a2c1a0d12f14691dec04"
     },
     "Direct.list": {
-      "rules": 6777,
-      "bytes": 191721,
-      "sha256": "36a3e2717d20a7a696981dea397479f584a4a0f02144182d3c5d40e5ccde6689"
+      "rules": 6774,
+      "bytes": 191658,
+      "sha256": "a8227ae145abecaf697553fd52d24e1aa95474df10837aa9ab7318b8a3876dfe"
     },
     "Gemini.list": {
       "rules": 57,
@@ -528,14 +528,14 @@
       "sha256": "ac955c1d8ee75dfca3a468c1444223705bbc54f19374d11cc701c4a0dee8ec92"
     },
     "Github.list": {
-      "rules": 629,
-      "bytes": 18523,
-      "sha256": "509dc89f1b0416e365ae0c31943e4f9e64b1269f67c1c9dd1a9a910910f02ceb"
+      "rules": 631,
+      "bytes": 18571,
+      "sha256": "5ceb45079c2c3890e241fe2d3c3ee5fa60f8f460a99dff16f2966a0d4dc13fc3"
     },
     "Proxy.list": {
-      "rules": 25666,
-      "bytes": 732297,
-      "sha256": "6aca44ae531f9f519a9447b131fd756de53439da6ceab4e7b21f43d824114e3f"
+      "rules": 25688,
+      "bytes": 732807,
+      "sha256": "f34acad2fc74ddde0d92e21706bee3a2fcc0d862c89a4b5fcca766230ea7bee3"
     },
     "Telegram.list": {
       "rules": 33,
