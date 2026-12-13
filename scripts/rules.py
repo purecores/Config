@@ -34,6 +34,7 @@ ROOT = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().paren
 RULES_DIR = ROOT / "rules"
 OUT_DIR = ROOT / "compilation"
 GROUPS = ("Gemini", "AI", "Github", "Community", "Direct", "Proxy")
+DIRECT_EXCLUDE = {"micu.hk", "ms", "in.th", "bilibili.tv"}
 RULE_TYPES = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-REGEX", "IP-CIDR", "IP-CIDR6", "URL-REGEX", "USER-AGENT"}
 PLAIN, REGEX, DOMAIN, FULL = 0, 1, 2, 3
 _BARE_DOMAIN = re.compile(r"^[a-zA-Z0-9*._-]+\.[a-zA-Z]{2,}$")
@@ -422,7 +423,7 @@ def build_all(mihomo_bin: str | None = None) -> None:
                                   "sha256": hashlib.sha256(body).hexdigest(), "source_rules": len(payload)})
             for r in payload:
                 s = r.strip()
-                if not s or s.startswith("#") or (name == "Direct" and s == "+.micu.hk"):
+                if not s or s.startswith("#") or (name == "Direct" and s.lstrip("+.").lower() in DIRECT_EXCLUDE):
                     continue
                 if s not in seen:
                     seen.add(s)
@@ -490,7 +491,7 @@ def build_all(mihomo_bin: str | None = None) -> None:
                                   "sha256": hashlib.sha256(body).hexdigest(), "source_rules": len(payload)})
             for r in payload:
                 norm = normalize_sr_rule(r, default_t)
-                if not norm or (txt.stem == "Direct" and norm == "DOMAIN-SUFFIX,micu.hk"):
+                if not norm or (txt.stem == "Direct" and norm.split(",", 1)[-1].strip().lower() in DIRECT_EXCLUDE):
                     continue
                 if norm not in seen:
                     seen.add(norm)
