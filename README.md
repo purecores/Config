@@ -26,7 +26,7 @@
 - `SUB_URL_SHANHAI`（可选）— 原订阅链接，用于并发 `HEAD` 实时透传 `Subscription-Userinfo` 流量套餐信息（超时自动回退密文快照）
 - `ACCESS_TOKEN`（可选）— 如设置，则需携带 `?token=...` 访问
 
-支持路由：`/mihomo`（路由器 Nikki）、`/mihomo-android`（Android）、`/mihomo-win`（Windows）、`/mihomo-dat`（FlClash）、`/shadowrocket`（小火箭规则配置）、`/shadowrocket-sub`（小火箭加密节点订阅）。
+支持路由：`/mihomo`（路由器 Nikki）、`/mihomo-android`（Android）、`/mihomo-win`（Windows）、`/mihomo-dat`（FlClash）、`/shadowrocket`（小火箭规则配置）、`/shadowrocket-sub`（小火箭加密节点订阅）、`/rules/*`（规则集边缘加速代理，60 秒缓存 + ETag/304 透传，配置下发时自动改写规则 URL）。
 
 ## 本地开发与验证
 
