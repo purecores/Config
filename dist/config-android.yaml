@@ -372,16 +372,19 @@ rules:
 - DOMAIN-SUFFIX,cftunnel.com,Proxy
 - DOMAIN-SUFFIX,media.micu.hk,AI
 - DOMAIN-SUFFIX,micu.hk,DIRECT
-- AND,((NETWORK,UDP),(DST-PORT,443),(OR,((RULE-SET,Github),(RULE-SET,Community),(RULE-SET,Gemini),(RULE-SET,AI),(RULE-SET,Proxy)))),REJECT-DROP
-- RULE-SET,Github,Github
-- RULE-SET,Community,Social
+- DOMAIN-SUFFIX,download-directory.github.io,DIRECT
+- DOMAIN-SUFFIX,haikuoshijie.cn,Proxy
+- DOMAIN-SUFFIX,eryuewuxue.github.io,Proxy
+- AND,((NETWORK,UDP),(DST-PORT,443),(OR,((RULE-SET,Gemini),(RULE-SET,AI),(RULE-SET,Github),(RULE-SET,Community),(RULE-SET,Proxy)))),REJECT-DROP
 - RULE-SET,Gemini,Gemini
 - RULE-SET,AI,AI
+- RULE-SET,Github,Github
+- RULE-SET,Community,Social
 - RULE-SET,Direct,DIRECT
 - RULE-SET,Proxy,Proxy
 - RULE-SET,geoip-telegram,Proxy,no-resolve
 - RULE-SET,geoip-google,AI,no-resolve
-- RULE-SET,geoip-cn,DIRECT,no-resolve
+- RULE-SET,geoip-cn,DIRECT
 - MATCH,Match
 
 rule-providers:
@@ -577,6 +580,16 @@ dns:
   - 119.29.29.29#DIRECT
   - https://223.5.5.5/dns-query#DIRECT
   nameserver-policy:
+    +.download-directory.github.io:
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+    - https://223.5.5.5/dns-query#DIRECT
+    +.haikuoshijie.cn:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+    +.eryuewuxue.github.io:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
     +.sh-cloudflare.sbs:
     - https://dns01.shanhai.you:16666/dns-query
     - https://dns02.shanhai.you:16666/dns-query
@@ -590,22 +603,22 @@ dns:
     - 223.5.5.5#DIRECT
     - 119.29.29.29#DIRECT
     - https://223.5.5.5/dns-query#DIRECT
-    rule-set:Direct:
-    - 223.5.5.5#DIRECT
-    - 119.29.29.29#DIRECT
-    - https://223.5.5.5/dns-query#DIRECT
-    rule-set:Github:
-    - https://1.1.1.1/dns-query#Proxy
-    - https://8.8.8.8/dns-query#Proxy
-    rule-set:Community:
-    - https://1.1.1.1/dns-query#Proxy
-    - https://8.8.8.8/dns-query#Proxy
     rule-set:Gemini:
     - https://1.1.1.1/dns-query#Proxy
     - https://8.8.8.8/dns-query#Proxy
     rule-set:AI:
     - https://1.1.1.1/dns-query#Proxy
     - https://8.8.8.8/dns-query#Proxy
+    rule-set:Github:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+    rule-set:Community:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+    rule-set:Direct:
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+    - https://223.5.5.5/dns-query#DIRECT
     rule-set:Proxy:
     - https://1.1.1.1/dns-query#Proxy
     - https://8.8.8.8/dns-query#Proxy

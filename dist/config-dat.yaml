@@ -372,16 +372,19 @@ rules:
 - DOMAIN-SUFFIX,cftunnel.com,Proxy
 - DOMAIN-SUFFIX,media.micu.hk,AI
 - DOMAIN-SUFFIX,micu.hk,DIRECT
-- AND,((NETWORK,UDP),(DST-PORT,443),(OR,((GEOSITE,Github),(GEOSITE,Community),(GEOSITE,Gemini),(GEOSITE,AI),(GEOSITE,Proxy)))),REJECT-DROP
-- GEOSITE,Github,Github
-- GEOSITE,Community,Social
+- DOMAIN-SUFFIX,download-directory.github.io,DIRECT
+- DOMAIN-SUFFIX,haikuoshijie.cn,Proxy
+- DOMAIN-SUFFIX,eryuewuxue.github.io,Proxy
+- AND,((NETWORK,UDP),(DST-PORT,443),(OR,((GEOSITE,Gemini),(GEOSITE,AI),(GEOSITE,Github),(GEOSITE,Community),(GEOSITE,Proxy)))),REJECT-DROP
 - GEOSITE,Gemini,Gemini
 - GEOSITE,AI,AI
+- GEOSITE,Github,Github
+- GEOSITE,Community,Social
 - GEOSITE,Direct,DIRECT
 - GEOSITE,Proxy,Proxy
 - GEOIP,telegram,Proxy,no-resolve
 - GEOIP,google,AI,no-resolve
-- GEOIP,cn,DIRECT,no-resolve
+- GEOIP,cn,DIRECT
 - MATCH,Match
 
 mixed-port: 7890
@@ -506,6 +509,16 @@ dns:
   - 119.29.29.29#DIRECT
   - https://223.5.5.5/dns-query#DIRECT
   nameserver-policy:
+    +.download-directory.github.io:
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+    - https://223.5.5.5/dns-query#DIRECT
+    +.haikuoshijie.cn:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+    +.eryuewuxue.github.io:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
     +.sh-cloudflare.sbs:
     - https://dns01.shanhai.you:16666/dns-query
     - https://dns02.shanhai.you:16666/dns-query
@@ -519,22 +532,22 @@ dns:
     - 223.5.5.5#DIRECT
     - 119.29.29.29#DIRECT
     - https://223.5.5.5/dns-query#DIRECT
-    geosite:Direct:
-    - 223.5.5.5#DIRECT
-    - 119.29.29.29#DIRECT
-    - https://223.5.5.5/dns-query#DIRECT
-    geosite:Github:
-    - https://1.1.1.1/dns-query#Proxy
-    - https://8.8.8.8/dns-query#Proxy
-    geosite:Community:
-    - https://1.1.1.1/dns-query#Proxy
-    - https://8.8.8.8/dns-query#Proxy
     geosite:Gemini:
     - https://1.1.1.1/dns-query#Proxy
     - https://8.8.8.8/dns-query#Proxy
     geosite:AI:
     - https://1.1.1.1/dns-query#Proxy
     - https://8.8.8.8/dns-query#Proxy
+    geosite:Github:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+    geosite:Community:
+    - https://1.1.1.1/dns-query#Proxy
+    - https://8.8.8.8/dns-query#Proxy
+    geosite:Direct:
+    - 223.5.5.5#DIRECT
+    - 119.29.29.29#DIRECT
+    - https://223.5.5.5/dns-query#DIRECT
     geosite:Proxy:
     - https://1.1.1.1/dns-query#Proxy
     - https://8.8.8.8/dns-query#Proxy

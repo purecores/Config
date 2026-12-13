@@ -1,6 +1,5 @@
 payload:
   - "+.twitterinc.com"
-  - "+.grok.com"
   - "+.pscp.tv"
   - "+.t.co"
   - "+.twitter.jp"
@@ -21,10 +20,7 @@ payload:
   - "+.twttr.net"
   - "+.twvid.com"
   - "+.vine.co"
-  - "+.x.ai"
   - "+.twitterflightschool.com"
-  - "+.grokbot.com"
-  - "+.grokipedia.com"
   - "+.twitter.map.fastly.net"
   - "+.ads-twitter.com"
   - "+.redd.it"
