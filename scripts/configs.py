@@ -140,9 +140,62 @@ def build_groups(node_names: list[str], show_node_groups: bool = False) -> list[
     return groups
 
 
+def _load_personal_items(name: str) -> list[str]:
+    p = ROOT / "rules" / "personal" / name
+    if not p.is_file():
+        return []
+    data = yaml.load(p.read_text(encoding="utf-8"), Loader=_Loader)
+    items = data.get("payload") if isinstance(data, dict) else data
+    return [str(x).strip() for x in (items or []) if isinstance(x, str) and str(x).strip()]
+
+
+def _suffix_set(group_name: str) -> set[str]:
+    p = ROOT / "compilation" / "mihomo" / f"{group_name}.yaml"
+    if not p.is_file():
+        return set()
+    data = yaml.load(p.read_text(encoding="utf-8"), Loader=_Loader)
+    items = data.get("payload") if isinstance(data, dict) else data
+    return {str(x)[2:].strip().lower().lstrip(".") for x in (items or [])
+            if isinstance(x, str) and x.startswith("+.") and "*" not in x}
+
+
+def _covered_by_suffixes(dom: str, suffixes: set[str]) -> bool:
+    d = dom.lower().lstrip(".")
+    if d in suffixes:
+        return True
+    idx = d.find(".")
+    while idx != -1:
+        if d[idx + 1:] in suffixes:
+            return True
+        idx = d.find(".", idx + 1)
+    return False
+
+
+def build_personal_overrides() -> tuple[list[str], dict[str, str]]:
+    """Auto-hoist personal rules shadowed by a higher-priority group's parent suffix (e.g., +.cn, +.github.io)."""
+    higher_for_direct = set().union(*(_suffix_set(g) for g in ("Gemini", "AI", "Github", "Community")))
+    higher_for_proxy = higher_for_direct | _suffix_set("Direct")
+    rules_out: list[str] = []
+    dns_out: dict[str, str] = {}
+    for fname, target, higher, dns_tag in (
+        ("personaluse-d.yaml", "DIRECT", higher_for_direct, "__CN_DNS__"),
+        ("personaluse-p.yaml", "Proxy", higher_for_proxy, "__FOREIGN_DNS__"),
+    ):
+        for raw in _load_personal_items(fname):
+            is_suf = raw.startswith("+.")
+            dom = raw[2:].lstrip(".") if is_suf else raw.lstrip(".")
+            if not dom or "*" in dom:
+                continue
+            if _covered_by_suffixes(dom, higher):
+                rules_out.append(f"{'DOMAIN-SUFFIX' if is_suf else 'DOMAIN'},{dom},{target}")
+                dns_out[f"+.{dom}" if is_suf else dom] = dns_tag
+    return rules_out, dns_out
+
+
 def build_rules(use_mrs: bool = True) -> list[str]:
     k = "RULE-SET" if use_mrs else "GEOSITE"
     ip = (lambda c: f"RULE-SET,geoip-{c}") if use_mrs else (lambda c: f"GEOIP,{c}")
+    personal_rules, _ = build_personal_overrides()
     return [
         "DOMAIN-SUFFIX,xn--ngstr-lra8j.com,DIRECT",
         "DOMAIN-SUFFIX,shanhai.you,DIRECT",
@@ -151,10 +204,11 @@ def build_rules(use_mrs: bool = True) -> list[str]:
         "DOMAIN-SUFFIX,cftunnel.com,Proxy",
         "DOMAIN-SUFFIX,media.micu.hk,AI",
         "DOMAIN-SUFFIX,micu.hk,DIRECT",
-        f"AND,((NETWORK,UDP),(DST-PORT,443),(OR,(({k},Github),({k},Community),({k},Gemini),({k},AI),({k},Proxy)))),REJECT-DROP",
-        f"{k},Github,Github", f"{k},Community,Social", f"{k},Gemini,Gemini",
-        f"{k},AI,AI", f"{k},Direct,DIRECT", f"{k},Proxy,Proxy",
-        f"{ip('telegram')},Proxy,no-resolve", f"{ip('google')},AI,no-resolve", f"{ip('cn')},DIRECT,no-resolve",
+        *personal_rules,
+        f"AND,((NETWORK,UDP),(DST-PORT,443),(OR,(({k},Gemini),({k},AI),({k},Github),({k},Community),({k},Proxy)))),REJECT-DROP",
+        f"{k},Gemini,Gemini", f"{k},AI,AI", f"{k},Github,Github",
+        f"{k},Community,Social", f"{k},Direct,DIRECT", f"{k},Proxy,Proxy",
+        f"{ip('telegram')},Proxy,no-resolve", f"{ip('google')},AI,no-resolve", f"{ip('cn')},DIRECT",
         "MATCH,Match",
     ]
 
@@ -194,7 +248,10 @@ def render_template(variant: str, node_names: list[str], official_proxy_dns: lis
     dns["proxy-server-nameserver"] = list(proxy_dns)
     if use_geosite:
         dns["fake-ip-filter"] = ["geosite:Direct", "geosite:cn"] + [x for x in dns["fake-ip-filter"] if x != "RULE-SET:Direct"]
+    _, personal_dns = build_personal_overrides()
     resolved_pol = {}
+    for pk, pv in personal_dns.items():
+        resolved_pol[pk] = list(CN_DNS) if pv == "__CN_DNS__" else list(FOREIGN_DNS)
     for k, v in dns["nameserver-policy"].items():
         nk = k.replace("rule-set:", "geosite:") if use_geosite and k.startswith("rule-set:") else k
         resolved_pol[nk] = list(proxy_dns) if v == "__PROXY_DNS__" else (list(CN_DNS) if v == "__CN_DNS__" else list(FOREIGN_DNS))

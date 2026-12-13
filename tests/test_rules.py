@@ -23,6 +23,24 @@ class RulesEngineTests(unittest.TestCase):
         self.assertEqual(rules.prune_mihomo_domains(["+.example.com", "+.a.example.com", "b.example.com", "keep.org"]),
                          ["+.example.com", "keep.org"])
 
+    def test_cross_group_disjoint_pruning(self):
+        out = rules.disjoint_mihomo_groups({
+            "Gemini": ["+.ai.studio", "+.gemini.google.com"],
+            "AI": ["+.ai.studio", "+.grok.com", "+.x.ai", "+.githubcopilot.com", "+.kimi.ai"],
+            "Github": ["+.github.com", "+.githubcopilot.com", "+.vscode.download.prss.microsoft.com"],
+            "Community": ["+.x.com", "+.grok.com", "+.x.ai"],
+            "Direct": ["+.cn", "+.vscode.download.prss.microsoft.com", "+.kimi.ai"],
+            "Proxy": ["+.github.com", "+.grok.com", "+.azure.cn", "+.openai-other.org"],
+        })
+        self.assertNotIn("+.ai.studio", out["AI"])
+        self.assertIn("+.grok.com", out["AI"])
+        self.assertNotIn("+.grok.com", out["Community"])
+        self.assertNotIn("+.githubcopilot.com", out["Github"])
+        self.assertNotIn("+.vscode.download.prss.microsoft.com", out["Github"])
+        self.assertIn("+.vscode.download.prss.microsoft.com", out["Direct"])
+        self.assertNotIn("+.kimi.ai", out["Direct"])
+        self.assertEqual(out["Proxy"], ["+.openai-other.org"])
+
     def test_cidr_collapse_and_protobuf_encoding(self):
         collapsed = rules.collapse_cidrs([
             (ipaddress.ip_address("192.0.2.0").packed, 25),

@@ -33,7 +33,7 @@ except ImportError:  # pragma: no cover
 ROOT = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().parents[1])
 RULES_DIR = ROOT / "rules"
 OUT_DIR = ROOT / "compilation"
-GROUPS = ("Github", "Community", "Gemini", "AI", "Direct", "Proxy")
+GROUPS = ("Gemini", "AI", "Github", "Community", "Direct", "Proxy")
 RULE_TYPES = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-REGEX", "IP-CIDR", "IP-CIDR6", "URL-REGEX", "USER-AGENT"}
 PLAIN, REGEX, DOMAIN, FULL = 0, 1, 2, 3
 _BARE_DOMAIN = re.compile(r"^[a-zA-Z0-9*._-]+\.[a-zA-Z]{2,}$")
@@ -132,6 +132,47 @@ def prune_mihomo_domains(rules: list[str]) -> list[str]:
         if key not in seen:
             seen.add(key)
             out.append(s)
+    return out
+
+
+def subtract_mihomo_domains(rules: list[str], exclude_rules: Iterable[str]) -> list[str]:
+    ex_suffixes, ex_exact = set(), set()
+    for raw in exclude_rules:
+        s = raw.strip()
+        if s.startswith("+.") and "*" not in s:
+            ex_suffixes.add(s[2:].strip().lower().lstrip("."))
+        elif s and "," not in s and "*" not in s:
+            ex_exact.add(s.lower().lstrip("."))
+    ex_suffixes.discard("")
+    if not ex_suffixes and not ex_exact:
+        return list(rules)
+    out = []
+    for raw in rules:
+        s = raw.strip()
+        if s.startswith("+.") and "*" not in s:
+            dom = s[2:].strip().lower().lstrip(".")
+            if dom in ex_suffixes or _has_parent(dom, ex_suffixes, False):
+                continue
+        elif s and "," not in s and "*" not in s:
+            dom = s.lower().lstrip(".")
+            if dom in ex_exact or _has_parent(dom, ex_suffixes, True):
+                continue
+        out.append(raw)
+    return out
+
+
+def disjoint_mihomo_groups(raw_groups: dict[str, list[str]]) -> dict[str, list[str]]:
+    g = {k: prune_mihomo_domains(v) for k, v in raw_groups.items()}
+    out: dict[str, list[str]] = {}
+    out["Gemini"] = g.get("Gemini", [])
+    out["AI"] = subtract_mihomo_domains(g.get("AI", []), out["Gemini"])
+    direct = subtract_mihomo_domains(g.get("Direct", []), out["Gemini"] + out["AI"])
+    out["Github"] = subtract_mihomo_domains(g.get("Github", []), out["Gemini"] + out["AI"] + direct)
+    out["Community"] = subtract_mihomo_domains(g.get("Community", []), out["Gemini"] + out["AI"] + out["Github"] + direct)
+    out["Direct"] = direct
+    out["Proxy"] = subtract_mihomo_domains(
+        g.get("Proxy", []), out["Gemini"] + out["AI"] + out["Github"] + out["Community"] + out["Direct"]
+    )
     return out
 
 
@@ -303,6 +344,29 @@ def prune_sr_rules(rules: list[str]) -> list[str]:
     return out + ip_opts
 
 
+def subtract_sr_rules(rules: list[str], exclude_rules: Iterable[str]) -> list[str]:
+    ex_suffixes, ex_exact = set(), set()
+    for r in exclude_rules:
+        if r.startswith("DOMAIN-SUFFIX,") and "*" not in r:
+            ex_suffixes.add(r[14:].split(",", 1)[0].strip().lower())
+        elif r.startswith("DOMAIN,") and "*" not in r:
+            ex_exact.add(r[7:].split(",", 1)[0].strip().lower())
+    if not ex_suffixes and not ex_exact:
+        return list(rules)
+    out = []
+    for r in rules:
+        if r.startswith("DOMAIN-SUFFIX,") and "*" not in r:
+            dom = r[14:].split(",", 1)[0].strip().lower()
+            if dom in ex_suffixes or _has_parent(dom, ex_suffixes, False):
+                continue
+        elif r.startswith("DOMAIN,") and "*" not in r:
+            dom = r[7:].split(",", 1)[0].strip().lower()
+            if dom in ex_exact or _has_parent(dom, ex_suffixes, True):
+                continue
+        out.append(r)
+    return out
+
+
 def check_drift(prev: dict, records: list[dict]) -> None:
     old_map = {(x.get("consumer"), x.get("category"), x.get("url")): x.get("source_rules", 0)
                for x in prev.get("sources", [])}
@@ -347,12 +411,11 @@ def build_all(mihomo_bin: str | None = None) -> None:
             all_urls.extend(item.get("urls") or [])
     fetch_many(all_urls, cache)
 
-    # 1. Mihomo YAML + MRS + GeoSite core entries
-    site_entries: list[tuple[str, list[tuple[int, str]]]] = []
-    mihomo_sets: dict[str, set[str]] = {}
+    # 1. Mihomo YAML + MRS + GeoSite core entries (with cross-group disjoint pruning)
+    raw_mihomo: dict[str, list[str]] = {}
     for name in GROUPS:
         urls = read_urls(src_m / f"{name}.txt")
-        raw_rules, seen, dat_doms, dat_seen = [], set(), [], set()
+        raw_rules, seen = [], set()
         for url, body in zip(urls, fetch_many(urls, cache)):
             payload = load_payload(body, url)
             audit_sources.append({"consumer": "mihomo", "category": name, "url": url,
@@ -364,11 +427,13 @@ def build_all(mihomo_bin: str | None = None) -> None:
                 if s not in seen:
                     seen.add(s)
                     raw_rules.append(s)
-                parsed = parse_domain_rule(s)
-                if parsed and not (name == "Direct" and parsed == (DOMAIN, "micu.hk")) and parsed not in dat_seen:
-                    dat_seen.add(parsed)
-                    dat_doms.append(parsed)
-        pruned = prune_mihomo_domains(raw_rules)
+        raw_mihomo[name] = raw_rules
+
+    disjoint_mihomo = disjoint_mihomo_groups(raw_mihomo)
+    site_entries: list[tuple[str, list[tuple[int, str]]]] = []
+    mihomo_sets: dict[str, set[str]] = {}
+    for name in GROUPS:
+        pruned = disjoint_mihomo[name]
         out_yaml = OUT_DIR / "mihomo" / f"{name}.yaml"
         _write_yaml_payload(out_yaml, pruned)
         mihomo_sets[name] = {normalize_sr_rule(r, "DOMAIN-SUFFIX").lower() for r in pruned if normalize_sr_rule(r, "DOMAIN-SUFFIX")}
@@ -377,8 +442,9 @@ def build_all(mihomo_bin: str | None = None) -> None:
             tmp_mrs = out_mrs.with_suffix(".mrs.tmp")
             subprocess.run([mihomo_bin, "convert-ruleset", "domain", "yaml", str(out_yaml), str(tmp_mrs)], check=True)
             tmp_mrs.replace(out_mrs)
+        dat_doms = [p for r in pruned if (p := parse_domain_rule(r)) and not (name == "Direct" and p == (DOMAIN, "micu.hk"))]
         site_entries.append((name.upper(), prune_dat_domains(dat_doms)))
-        print(f"[rules] Mihomo {name:10s}: {len(raw_rules):,} -> {len(pruned):,}")
+        print(f"[rules] Mihomo {name:10s}: {len(raw_mihomo[name]):,} -> {len(pruned):,}")
 
     # 2. Extra GeoSite & GeoIP (.dat)
     for item in extra.get("sites") or []:
@@ -409,9 +475,11 @@ def build_all(mihomo_bin: str | None = None) -> None:
         outputs[fname] = {"bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest()}
         print(f"[rules] {fname:12s}: {len(blob):,} bytes")
 
-    # 3. Shadowrocket .list + cross-format parity check
+    # 3. Shadowrocket .list (with cross-group disjoint pruning) + cross-format parity check
     sr_dir = OUT_DIR / "shadowrocket"
     sr_dir.mkdir(parents=True, exist_ok=True)
+    sr_raw: dict[str, list[str]] = {}
+    sr_pruned: dict[str, list[str]] = {}
     for txt in sorted(src_s.glob("*.txt")):
         urls = read_urls(txt)
         rules, seen = [], set()
@@ -427,18 +495,33 @@ def build_all(mihomo_bin: str | None = None) -> None:
                 if norm not in seen:
                     seen.add(norm)
                     rules.append(norm)
-        pruned = prune_sr_rules(rules)
-        out_list = sr_dir / f"{txt.stem}.list"
+        sr_raw[txt.stem] = rules
+        sr_pruned[txt.stem] = prune_sr_rules(rules)
+
+    # Apply the exact same cross-group disjoint order to Shadowrocket core groups
+    if all(k in sr_pruned for k in GROUPS):
+        sr_gem = sr_pruned["Gemini"]
+        sr_ai = subtract_sr_rules(sr_pruned["AI"], sr_gem)
+        sr_dir_clean = subtract_sr_rules(sr_pruned["Direct"], sr_gem + sr_ai)
+        sr_gh = subtract_sr_rules(sr_pruned["Github"], sr_gem + sr_ai + sr_dir_clean)
+        sr_com = subtract_sr_rules(sr_pruned["Community"], sr_gem + sr_ai + sr_gh + sr_dir_clean)
+        sr_px = subtract_sr_rules(sr_pruned["Proxy"], sr_gem + sr_ai + sr_gh + sr_com + sr_dir_clean)
+        sr_pruned.update({"Gemini": sr_gem, "AI": sr_ai, "Github": sr_gh,
+                          "Community": sr_com, "Direct": sr_dir_clean, "Proxy": sr_px})
+
+    for stem in sorted(sr_pruned):
+        pruned = sr_pruned[stem]
+        out_list = sr_dir / f"{stem}.list"
         out_list.write_text("\n".join(pruned) + "\n", encoding="utf-8", newline="\n")
         outputs[out_list.name] = {"rules": len(pruned), "bytes": out_list.stat().st_size,
                                   "sha256": hashlib.sha256(out_list.read_bytes()).hexdigest()}
-        if txt.stem in mihomo_sets:
+        if stem in mihomo_sets:
             sr_set = {x.lower() for x in pruned}
-            diff = len(mihomo_sets[txt.stem] ^ sr_set)
-            tol = max(10, int(max(len(sr_set), len(mihomo_sets[txt.stem])) * 0.01))
+            diff = len(mihomo_sets[stem] ^ sr_set)
+            tol = max(10, int(max(len(sr_set), len(mihomo_sets[stem])) * 0.01))
             if diff > tol:
-                raise ValueError(f"{txt.stem} parity mismatch {diff} > tolerance {tol}")
-        print(f"[rules] SR     {txt.stem:10s}: {len(rules):,} -> {len(pruned):,}")
+                raise ValueError(f"{stem} parity mismatch {diff} > tolerance {tol}")
+        print(f"[rules] SR     {stem:10s}: {len(sr_raw[stem]):,} -> {len(pruned):,}")
 
     if prev_audit:
         check_drift(prev_audit, audit_sources)

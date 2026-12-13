@@ -57,6 +57,16 @@ class ConfigAndCryptoTests(unittest.TestCase):
                 self.assertIn("listen: '[::]:1053'", skel)
             else:
                 self.assertNotIn("1053", skel)
+        mrs_rules = configs.build_rules(use_mrs=True)
+        self.assertLess(mrs_rules.index("RULE-SET,Gemini,Gemini"), mrs_rules.index("RULE-SET,AI,AI"))
+        self.assertLess(mrs_rules.index("RULE-SET,AI,AI"), mrs_rules.index("RULE-SET,Github,Github"))
+        self.assertLess(mrs_rules.index("RULE-SET,Github,Github"), mrs_rules.index("RULE-SET,Community,Social"))
+        self.assertLess(mrs_rules.index("RULE-SET,Community,Social"), mrs_rules.index("RULE-SET,Direct,DIRECT"))
+        self.assertLess(mrs_rules.index("RULE-SET,Direct,DIRECT"), mrs_rules.index("RULE-SET,Proxy,Proxy"))
+        self.assertIn("RULE-SET,geoip-cn,DIRECT", mrs_rules)
+        self.assertIn("DOMAIN-SUFFIX,haikuoshijie.cn,Proxy", mrs_rules)
+        self.assertIn("DOMAIN-SUFFIX,download-directory.github.io,DIRECT", mrs_rules)
+        self.assertLess(mrs_rules.index("DOMAIN-SUFFIX,haikuoshijie.cn,Proxy"), mrs_rules.index("RULE-SET,Direct,DIRECT"))
 
     def test_aes256_gcm_roundtrip_and_leak_guard(self):
         norm = sub.normalize_nodes(self.SAMPLE_NODES, sub.ORIGIN_INSIDE)

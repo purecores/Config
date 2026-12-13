@@ -122,10 +122,10 @@ dns:
     "+.sh-cloudflare.sbs": __PROXY_DNS__
     "+.shanhai.you": __CN_DNS__
     "+.dingzhi01.cfd": __CN_DNS__
-    rule-set:Direct: __CN_DNS__
-    rule-set:Github: __FOREIGN_DNS__
-    rule-set:Community: __FOREIGN_DNS__
     rule-set:Gemini: __FOREIGN_DNS__
     rule-set:AI: __FOREIGN_DNS__
+    rule-set:Github: __FOREIGN_DNS__
+    rule-set:Community: __FOREIGN_DNS__
+    rule-set:Direct: __CN_DNS__
     rule-set:Proxy: __FOREIGN_DNS__
     domain:micu.hk: __FOREIGN_DNS__
