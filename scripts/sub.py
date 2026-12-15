@@ -241,7 +241,7 @@ def fetch_outside(urls: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
     raw_uris: list[str] = []
     for url in urls:
         try:
-            st, body = _http(url, headers={"User-Agent": "mihomo/1.19.34"})
+            st, body = _http(url, headers={"User-Agent": "mihomo/1.19.35"})
             if st != 200 or not body:
                 continue
             txt = restore_sub_text(body)
