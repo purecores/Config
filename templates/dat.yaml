@@ -33,6 +33,11 @@ tun:
     - 172.16.0.0/12
     - 192.168.0.0/16
     - 224.0.0.0/4
+  inet6-route-exclude-address:
+    - "::1/128"
+    - "fc00::/7"
+    - "fe80::/10"
+    - "ff00::/8"
 dns:
   fake-ip-filter-mode: blacklist
   use-geosite: true

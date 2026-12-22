@@ -44,19 +44,45 @@ class ConfigAndCryptoTests(unittest.TestCase):
 
     def test_official_encrypted_dns_filter_and_template_assembly(self):
         official = sub.extract_official_encrypted_dns({
-            "dns": {"proxy-server-nameserver": ["223.5.5.5", "https://dns01.shanhai.you:16666/dns-query", "https://47.99.65.147:16666/dns-query"]}
+            "dns": {
+                "proxy-server-nameserver": [
+                    "223.5.5.5",
+                    "https://47.112.222.217:16666/dns-query",
+                    "https://[2406:da14::1]:16666/dns-query",
+                    "https://dns-new.example.net:16666/dns-query",
+                ]
+            }
         })
-        self.assertEqual(official, ["https://dns01.shanhai.you:16666/dns-query", "https://47.99.65.147:16666/dns-query"])
+        self.assertEqual(
+            official,
+            [
+                "https://47.112.222.217:16666/dns-query",
+                "https://[2406:da14::1]:16666/dns-query",
+                "https://dns-new.example.net:16666/dns-query",
+            ],
+        )
+        self.assertEqual(sub.extract_dns_hostnames(official), ["dns-new.example.net"])
+        self.assertEqual(sub.detect_region("澳大利亚01", "au01.dw.sh-cloudflare.sbs"), "AU")
+
         norm = sub.normalize_nodes(self.SAMPLE_NODES, sub.ORIGIN_INSIDE)
+        server_roots = sub.extract_server_root_domains(norm)
+        self.assertEqual(server_roots, ["sh-cloudflare.sbs"])
         px_yaml = configs.render_proxies_yaml(norm)
         for var, use_mrs in (("router", True), ("android", True), ("win", True), ("dat", False)):
-            skel = configs.render_template(var, [n["name"] for n in norm], official, use_mrs=use_mrs)
+            skel = configs.render_template(
+                var, [n["name"] for n in norm], official, use_mrs=use_mrs, proxy_domains=server_roots
+            )
             configs.validate_assembled(skel, px_yaml, var)
             self.assertNotIn("11111111-2222-3333-4444-555555555555", skel)
+            self.assertIn("https://47.112.222.217:16666/dns-query", skel)
+            self.assertIn("https://[2406:da14::1]:16666/dns-query", skel)
+            self.assertIn("DOMAIN,dns-new.example.net,DIRECT", skel)
             if var == "router":
                 self.assertIn("listen: '[::]:1053'", skel)
+                self.assertIn("ipv6: false", skel)
             else:
                 self.assertNotIn("1053", skel)
+                self.assertIn("ipv6: true", skel)
         mrs_rules = configs.build_rules(use_mrs=True)
         self.assertLess(mrs_rules.index("RULE-SET,Gemini,Gemini"), mrs_rules.index("RULE-SET,AI,AI"))
         self.assertLess(mrs_rules.index("RULE-SET,AI,AI"), mrs_rules.index("RULE-SET,Github,Github"))

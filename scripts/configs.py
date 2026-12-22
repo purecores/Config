@@ -192,13 +192,15 @@ def build_personal_overrides() -> tuple[list[str], dict[str, str]]:
     return rules_out, dns_out
 
 
-def build_rules(use_mrs: bool = True) -> list[str]:
+def build_rules(use_mrs: bool = True, extra_direct_hosts: list[str] | None = None) -> list[str]:
     k = "RULE-SET" if use_mrs else "GEOSITE"
     ip = (lambda c: f"RULE-SET,geoip-{c}") if use_mrs else (lambda c: f"GEOIP,{c}")
     personal_rules, _ = build_personal_overrides()
+    dns_direct = [f"DOMAIN,{h},DIRECT" for h in (extra_direct_hosts or []) if h and not h.endswith(".shanhai.you") and h != "shanhai.you"]
     return [
         "DOMAIN-SUFFIX,xn--ngstr-lra8j.com,DIRECT",
         "DOMAIN-SUFFIX,shanhai.you,DIRECT",
+        *dns_direct,
         f"{ip('private')},DIRECT,no-resolve",
         "DOMAIN-SUFFIX,argotunnel.com,Proxy",
         "DOMAIN-SUFFIX,cftunnel.com,Proxy",
@@ -233,7 +235,8 @@ def _deep_merge(base: dict, override: dict) -> dict:
 
 
 def render_template(variant: str, node_names: list[str], official_proxy_dns: list[str],
-                    use_mrs: bool = True, show_node_groups: bool = False) -> str:
+                    use_mrs: bool = True, show_node_groups: bool = False,
+                    proxy_domains: list[str] | None = None) -> str:
     base = yaml.load((ROOT / "templates" / "base.yaml").read_text(encoding="utf-8"), Loader=_Loader)
     ov = yaml.load((ROOT / "templates" / f"{variant}.yaml").read_text(encoding="utf-8"), Loader=_Loader) or {}
     cfg = _deep_merge(base, ov)
@@ -246,12 +249,25 @@ def render_template(variant: str, node_names: list[str], official_proxy_dns: lis
     use_geosite = bool(dns.pop("use-geosite", False))
     proxy_dns = official_proxy_dns or list(dns["proxy-server-nameserver"])
     dns["proxy-server-nameserver"] = list(proxy_dns)
+    dns_hosts = sub.extract_dns_hostnames(proxy_dns)
     if use_geosite:
         dns["fake-ip-filter"] = ["geosite:Direct", "geosite:cn"] + [x for x in dns["fake-ip-filter"] if x != "RULE-SET:Direct"]
+    for h in dns_hosts:
+        if h not in dns["fake-ip-filter"] and f"+.{h}" not in dns["fake-ip-filter"]:
+            dns["fake-ip-filter"].append(h)
+    for root in (proxy_domains or []):
+        pat = f"+.{root}"
+        if pat not in dns["fake-ip-filter"]:
+            dns["fake-ip-filter"].append(pat)
+
     _, personal_dns = build_personal_overrides()
     resolved_pol = {}
     for pk, pv in personal_dns.items():
         resolved_pol[pk] = list(CN_DNS) if pv == "__CN_DNS__" else list(FOREIGN_DNS)
+    for root in (proxy_domains or []):
+        resolved_pol[f"+.{root}"] = list(proxy_dns)
+    for h in dns_hosts:
+        resolved_pol[h] = list(CN_DNS)
     for k, v in dns["nameserver-policy"].items():
         nk = k.replace("rule-set:", "geosite:") if use_geosite and k.startswith("rule-set:") else k
         resolved_pol[nk] = list(proxy_dns) if v == "__PROXY_DNS__" else (list(CN_DNS) if v == "__CN_DNS__" else list(FOREIGN_DNS))
@@ -260,7 +276,7 @@ def render_template(variant: str, node_names: list[str], official_proxy_dns: lis
     dns["nameserver-policy"] = resolved_pol
 
     groups = build_groups(node_names, show_node_groups=show_node_groups)
-    rules = build_rules(use_mrs=use_mrs)
+    rules = build_rules(use_mrs=use_mrs, extra_direct_hosts=dns_hosts)
     chunks = [PLACEHOLDER, "", yaml.dump({"proxy-groups": groups}, Dumper=_Dumper, allow_unicode=True, sort_keys=False, width=10000).rstrip(),
               "", yaml.dump({"rules": rules}, Dumper=_Dumper, allow_unicode=True, sort_keys=False, width=10000).rstrip()]
     if use_mrs:
@@ -343,23 +359,28 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     email, pw = os.environ.get("SHANHAI_EMAIL", ""), os.environ.get("SHANHAI_PASSWORD", "")
+    shanhai_sub = os.environ.get("SUB_URL_SHANHAI", "").strip()
     crypto_key = os.environ.get("NODES_CRYPTO_KEY", "")
-    if not email or not pw or not crypto_key:
-        raise SystemExit("ERROR: SHANHAI_EMAIL, SHANHAI_PASSWORD, and NODES_CRYPTO_KEY env vars are required")
+    if not crypto_key or (not shanhai_sub and (not email or not pw)):
+        raise SystemExit("ERROR: NODES_CRYPTO_KEY and (SUB_URL_SHANHAI or SHANHAI_EMAIL+SHANHAI_PASSWORD) are required")
 
-    inside_cfg = sub.fetch_shanhai_inside(email, pw)
-    official_dns = sub.extract_official_encrypted_dns(inside_cfg)
+    inside_cfg = sub.fetch_shanhai_inside(email, pw, sub_url=shanhai_sub)
     in_nodes = sub.normalize_nodes(inside_cfg["proxies"], sub.ORIGIN_INSIDE)
 
     out_urls = [os.environ[k].strip() for k in ("SUB_URL_SHANHAI", "SUB_URL_KENDEJI") if os.environ.get(k, "").strip()]
-    out_raw, _ = sub.fetch_outside(out_urls)
+    out_raw, _, out_dns = sub.fetch_outside_with_dns(out_urls)
     out_nodes = sub.normalize_nodes(out_raw, sub.ORIGIN_OUTSIDE)
+
+    # Sync latest official encrypted proxy-server-nameserver from inside/outside subscriptions (order-preserving dedup)
+    official_dns = list(dict.fromkeys(sub.extract_official_encrypted_dns(inside_cfg) + out_dns))
+    print(f"[configs] Synced official proxy-server-nameserver: {official_dns}")
 
     # Deduplicate shared -CF endpoints between IN and OUT
     in_cf = {(p["server"], p["port"], p.get("uuid")) for p in in_nodes if p["name"].endswith("-CF")}
     out_nodes = [p for p in out_nodes if not (p["name"].endswith("-CF") and (p["server"], p["port"], p.get("uuid")) in in_cf)]
     proxies = in_nodes + out_nodes
     names = [p["name"] for p in proxies]
+    server_roots = sub.extract_server_root_domains(proxies)
 
     proxies_yaml = render_proxies_yaml(proxies)
     sr_sub = sub.build_shadowrocket_sub(proxies)
@@ -385,7 +406,7 @@ def main(argv: list[str] | None = None) -> int:
         ("dat", "config-dat.yaml", False, False),
     )
     for var, fname, use_mrs, show_nodes in variants:
-        skel = render_template(var, names, official_dns, use_mrs=use_mrs, show_node_groups=show_nodes)
+        skel = render_template(var, names, official_dns, use_mrs=use_mrs, show_node_groups=show_nodes, proxy_domains=server_roots)
         (dist / fname).write_text(skel, encoding="utf-8", newline="\n")
         validate_assembled(skel, dec["proxies_yaml"], fname)
 

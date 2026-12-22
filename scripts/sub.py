@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import gzip
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -50,6 +51,7 @@ _REGION_RULES = (
     ("TH", ("泰国", "泰國", "Thailand"), ("TH",)),
     ("PH", ("菲律宾", "菲律賓", "Philippines"), ("PH",)),
     ("MY", ("马来西亚", "馬來西亞", "Malaysia"), ("MY",)),
+    ("AU", ("澳大利亚", "澳洲", "悉尼", "墨尔本", "Australia", "Sydney"), ("AU",)),
 )
 _KNOWN_CODES = {c for c, _, _ in _REGION_RULES}
 _EMBEDDED_RE = re.compile(r"^(?:IN|OUT)-([A-Z]{2})-\d+(?:-CF)?$")
@@ -93,40 +95,7 @@ def _decode_oss(text: str) -> dict:
         return json.loads(base64.b64decode(pt.strip(), validate=False).decode("utf-8"))
 
 
-def fetch_shanhai_inside(email: str, password: str) -> dict:
-    bases = list(KNOWN_API_BASES)
-    for url in OSS_URLS:
-        try:
-            st, body = _http(url, timeout=12)
-            if st == 200 and body:
-                for h in _decode_oss(body.decode("utf-8", "replace")).get("hosts") or []:
-                    h = h.rstrip("/")
-                    if h and h not in bases:
-                        bases.append(h)
-                if len(bases) > len(KNOWN_API_BASES):
-                    break
-        except Exception:
-            continue
-
-    jwt = None
-    last_err: Exception | None = None
-    for api in bases:
-        try:
-            form = urllib.parse.urlencode({"email": email, "password": password}).encode()
-            st, resp = _http(api + "/api/v1/passport/auth/login", data=form,
-                             headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": UA_API, "Accept": "application/json"})
-            if st == 200:
-                jwt = json.loads(resp)["data"]["auth_data"]
-                sub_st, sub_resp = _http(api + "/api/v1/user/getSubscribe",
-                                         headers={"Authorization": jwt, "User-Agent": UA_API, "Accept": "application/json"})
-                if sub_st == 200:
-                    sub_url = json.loads(sub_resp)["data"]["subscribe_url"]
-                    break
-        except Exception as exc:
-            last_err = exc
-    else:
-        raise RuntimeError(f"Shanhai inside login failed: {last_err}")
-
+def _fetch_inside_from_sub_url(sub_url: str) -> dict:
     st, body, hdrs = _http(sub_url, headers={"User-Agent": UA_SUB}, with_headers=True)
     if st == 200 and body and not body.lstrip().startswith((b"mixed-port", b"proxies:", b"<")):
         plain = decrypt_securitynet(body)
@@ -142,6 +111,53 @@ def fetch_shanhai_inside(email: str, password: str) -> dict:
     if hdrs.get("profile-update-interval"):
         data["_update_interval"] = hdrs["profile-update-interval"].strip()
     return data
+
+
+def fetch_shanhai_inside(email: str = "", password: str = "", sub_url: str = "") -> dict:
+    direct_err: Exception | None = None
+    if sub_url:
+        try:
+            return _fetch_inside_from_sub_url(sub_url)
+        except Exception as exc:
+            direct_err = exc
+            print(f"[sub] direct inside fetch via SUB_URL_SHANHAI failed ({exc}), falling back to panel login")
+
+    if not email or not password:
+        raise RuntimeError(f"Shanhai inside fetch failed: {direct_err or 'missing credentials and sub_url'}")
+
+    bases = list(KNOWN_API_BASES)
+    for url in OSS_URLS:
+        try:
+            st, body = _http(url, timeout=12)
+            if st == 200 and body:
+                for h in _decode_oss(body.decode("utf-8", "replace")).get("hosts") or []:
+                    h = h.rstrip("/")
+                    if h and h not in bases:
+                        bases.append(h)
+                if len(bases) > len(KNOWN_API_BASES):
+                    break
+        except Exception:
+            continue
+
+    last_err: Exception | None = direct_err
+    resolved_url = ""
+    for api in bases:
+        try:
+            form = urllib.parse.urlencode({"email": email, "password": password}).encode()
+            st, resp = _http(api + "/api/v1/passport/auth/login", data=form,
+                             headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": UA_API, "Accept": "application/json"})
+            if st == 200:
+                jwt = json.loads(resp)["data"]["auth_data"]
+                sub_st, sub_resp = _http(api + "/api/v1/user/getSubscribe",
+                                         headers={"Authorization": jwt, "User-Agent": UA_API, "Accept": "application/json"})
+                if sub_st == 200:
+                    resolved_url = json.loads(sub_resp)["data"]["subscribe_url"]
+                    break
+        except Exception as exc:
+            last_err = exc
+    if not resolved_url:
+        raise RuntimeError(f"Shanhai inside login failed: {last_err}")
+    return _fetch_inside_from_sub_url(resolved_url)
 
 
 def clean_name(name: str) -> str:
@@ -236,19 +252,26 @@ def parse_uri(uri: str) -> dict[str, Any] | None:
     return p
 
 
-def fetch_outside(urls: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
+def fetch_outside_with_dns(urls: list[str]) -> tuple[list[dict[str, Any]], list[str], list[str]]:
     proxies: list[dict[str, Any]] = []
     raw_uris: list[str] = []
+    dns_servers: list[str] = []
     for url in urls:
         try:
-            st, body = _http(url, headers={"User-Agent": "mihomo/1.19.35"})
+            st, body = _http(url, headers={"User-Agent": "clash.meta"})
+            if st != 200 or not body:
+                st, body = _http(url, headers={"User-Agent": "mihomo/1.19.35"})
             if st != 200 or not body:
                 continue
             txt = restore_sub_text(body)
             if "proxies:" in txt:
                 d = yaml.load(txt, Loader=_Loader)
-                if isinstance(d, dict) and isinstance(d.get("proxies"), list):
-                    proxies.extend(n for n in d["proxies"] if isinstance(n, dict))
+                if isinstance(d, dict):
+                    if isinstance(d.get("proxies"), list):
+                        proxies.extend(n for n in d["proxies"] if isinstance(n, dict))
+                    for srv in extract_official_encrypted_dns(d):
+                        if srv not in dns_servers:
+                            dns_servers.append(srv)
             else:
                 for ln in txt.splitlines():
                     ln = ln.strip()
@@ -259,6 +282,11 @@ def fetch_outside(urls: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
                             proxies.append(parsed)
         except Exception as exc:
             print(f"[sub] skip outside source: {exc}")
+    return proxies, raw_uris, dns_servers
+
+
+def fetch_outside(urls: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
+    proxies, raw_uris, _ = fetch_outside_with_dns(urls)
     return proxies, raw_uris
 
 
@@ -319,9 +347,48 @@ def extract_official_encrypted_dns(sub_cfg: dict | None) -> list[str]:
     raw = sub_cfg["dns"].get("proxy-server-nameserver") or []
     out, seen = [], set()
     for s in raw:
-        if isinstance(s, str) and s.strip().lower().startswith(ENCRYPTED_DNS_PREFIXES) and s.strip() not in seen:
-            seen.add(s.strip())
-            out.append(s.strip())
+        if isinstance(s, str):
+            val = s.strip()
+            if val.lower().startswith(ENCRYPTED_DNS_PREFIXES) and val not in seen:
+                seen.add(val)
+                out.append(val)
+    return out
+
+
+def _is_ip_literal(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host.strip("[]"))
+        return True
+    except ValueError:
+        return False
+
+
+def extract_dns_hostnames(dns_urls: list[str]) -> list[str]:
+    """Extract non-IP domain hostnames from encrypted DNS URLs so they can be bypassed directly."""
+    out, seen = [], set()
+    for raw in dns_urls:
+        try:
+            host = (urllib.parse.urlsplit(raw.split("#", 1)[0].strip()).hostname or "").lower().rstrip(".")
+        except Exception:
+            continue
+        if host and "." in host and not _is_ip_literal(host) and host not in seen:
+            seen.add(host)
+            out.append(host)
+    return out
+
+
+def extract_server_root_domains(proxies: list[dict[str, Any]]) -> list[str]:
+    """Extract registrable root domains (e.g. sh-cloudflare.sbs) from proxy server hostnames."""
+    out, seen = [], set()
+    for p in proxies:
+        host = str(p.get("server") or "").strip().lower().rstrip(".")
+        if not host or "." not in host or _is_ip_literal(host):
+            continue
+        parts = host.split(".")
+        root = ".".join(parts[-2:]) if len(parts) >= 2 else host
+        if root not in seen:
+            seen.add(root)
+            out.append(root)
     return out
 
 
