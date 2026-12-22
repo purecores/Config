@@ -503,6 +503,7 @@ dns:
   use-system-hosts: false
   respect-rules: false
   fake-ip-range: 198.18.0.1/16
+  fake-ip-range6: fdfe:dcba:9876::1/64
   fake-ip-filter:
   - RULE-SET:Direct
   - +.lan
@@ -552,10 +553,7 @@ dns:
   - 223.5.5.5
   - 119.29.29.29
   proxy-server-nameserver:
-  - https://dns01.shanhai.you:16666/dns-query
-  - https://dns02.shanhai.you:16666/dns-query
-  - https://120.76.130.89:16666/dns-query
-  - https://47.99.65.147:16666/dns-query
+  - https://47.112.222.217:16666/dns-query
   direct-nameserver:
   - 223.5.5.5
   - 119.29.29.29
@@ -577,10 +575,7 @@ dns:
     - https://1.1.1.1/dns-query#Proxy
     - https://8.8.8.8/dns-query#Proxy
     +.sh-cloudflare.sbs:
-    - https://dns01.shanhai.you:16666/dns-query
-    - https://dns02.shanhai.you:16666/dns-query
-    - https://120.76.130.89:16666/dns-query
-    - https://47.99.65.147:16666/dns-query
+    - https://47.112.222.217:16666/dns-query
     +.shanhai.you:
     - 223.5.5.5#DIRECT
     - 119.29.29.29#DIRECT

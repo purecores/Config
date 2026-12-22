@@ -463,7 +463,7 @@ mixed-port: 7890
 mode: rule
 log-level: warning
 bind-address: '*'
-ipv6: false
+ipv6: true
 allow-lan: true
 unified-delay: true
 tcp-concurrent: true
@@ -510,13 +510,14 @@ sniffer:
 dns:
   enable: true
   cache-algorithm: arc
-  ipv6: false
+  ipv6: true
   prefer-h3: false
   enhanced-mode: fake-ip
   use-hosts: false
   use-system-hosts: false
   respect-rules: false
   fake-ip-range: 198.18.0.1/16
+  fake-ip-range6: fdfe:dcba:9876::1/64
   fake-ip-filter:
   - RULE-SET:Direct
   - +.lan
@@ -565,11 +566,9 @@ dns:
   default-nameserver:
   - 223.5.5.5
   - 119.29.29.29
+  - 2400:3200::1
   proxy-server-nameserver:
-  - https://dns01.shanhai.you:16666/dns-query
-  - https://dns02.shanhai.you:16666/dns-query
-  - https://120.76.130.89:16666/dns-query
-  - https://47.99.65.147:16666/dns-query
+  - https://47.112.222.217:16666/dns-query
   direct-nameserver:
   - 223.5.5.5
   - 119.29.29.29
@@ -591,10 +590,7 @@ dns:
     - https://1.1.1.1/dns-query#Proxy
     - https://8.8.8.8/dns-query#Proxy
     +.sh-cloudflare.sbs:
-    - https://dns01.shanhai.you:16666/dns-query
-    - https://dns02.shanhai.you:16666/dns-query
-    - https://120.76.130.89:16666/dns-query
-    - https://47.99.65.147:16666/dns-query
+    - https://47.112.222.217:16666/dns-query
     +.shanhai.you:
     - 223.5.5.5#DIRECT
     - 119.29.29.29#DIRECT
@@ -649,3 +645,8 @@ tun:
   - 224.0.0.0/4
   - 240.0.0.0/4
   - 255.255.255.255/32
+  inet6-route-exclude-address:
+  - ::1/128
+  - fc00::/7
+  - fe80::/10
+  - ff00::/8
