@@ -8,6 +8,10 @@ on:
         default: "all"
         type: choice
         options: [all, rules, configs]
+      skip_drift_check:
+        description: "Bypass source drift check for this run"
+        default: false
+        type: boolean
   schedule:
     - cron: "0 18 * * *" # Daily 02:00 CST (UTC+8)
   push:
@@ -48,32 +52,54 @@ jobs:
       - run: python -m unittest discover -s tests -v
 
       - name: Install Mihomo (${{ env.MIHOMO_VERSION }})
+        id: mihomo
         if: inputs.target != 'configs'
+        continue-on-error: true
         run: |
           set -euo pipefail
-          curl -fsSL "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-amd64-v1-${MIHOMO_VERSION}.gz" | gunzip > /tmp/mihomo
+          curl -fsSL --retry 3 --retry-delay 2 "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-amd64-v1-${MIHOMO_VERSION}.gz" | gunzip > /tmp/mihomo
           chmod +x /tmp/mihomo
           /tmp/mihomo -v
 
       - name: Build & validate rules (Mihomo MRS, GeoSite/GeoIP.dat, Shadowrocket)
-        if: inputs.target != 'configs'
-        run: python scripts/rules.py --mihomo /tmp/mihomo
+        id: rules
+        if: inputs.target != 'configs' && steps.mihomo.outcome == 'success'
+        continue-on-error: true
+        env:
+          SKIP_DRIFT_CHECK: ${{ inputs.skip_drift_check && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          if ! python scripts/rules.py --mihomo /tmp/mihomo; then
+            git checkout -- compilation
+            exit 1
+          fi
 
       - name: Build public client skeletons & AES-256-GCM encrypted nodes
+        id: configs
         if: inputs.target != 'rules'
+        continue-on-error: true
         env:
           SHANHAI_EMAIL: ${{ secrets.SHANHAI_EMAIL }}
           SHANHAI_PASSWORD: ${{ secrets.SHANHAI_PASSWORD }}
           SUB_URL_SHANHAI: ${{ secrets.SUB_URL_SHANHAI }}
           SUB_URL_KENDEJI: ${{ secrets.SUB_URL_KENDEJI }}
           NODES_CRYPTO_KEY: ${{ secrets.NODES_CRYPTO_KEY }}
-        run: python scripts/configs.py --out-dir dist
+        run: |
+          set -euo pipefail
+          if ! python scripts/configs.py --out-dir dist; then
+            git checkout -- dist
+            exit 1
+          fi
 
       - name: Commit, push, and purge jsDelivr CDN
         if: github.ref == 'refs/heads/main'
+        env:
+          RULES_OK: ${{ steps.rules.outcome == 'success' && '1' || '0' }}
+          CONFIGS_OK: ${{ steps.configs.outcome == 'success' && '1' || '0' }}
         run: |
           set -euo pipefail
-          git add compilation dist
+          if [ "$RULES_OK" = "1" ]; then git add compilation; fi
+          if [ "$CONFIGS_OK" = "1" ]; then git add dist; fi
           if git diff --cached --quiet; then
             echo "No changes to publish."
             exit 0
@@ -86,6 +112,20 @@ jobs:
             git pull --rebase origin main
             sleep $((i * 3))
           done
-          for p in compilation/mihomo/Direct.mrs compilation/mihomo/Proxy.mrs compilation/mihomo/Github.mrs compilation/mihomo/AI.mrs compilation/mihomo/Gemini.mrs compilation/mihomo/Community.mrs compilation/GeoSite.dat compilation/GeoIP.dat compilation/shadowrocket/Direct.list compilation/shadowrocket/Proxy.list compilation/shadowrocket/geocn.list; do
-            curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/${p}" >/dev/null || true
-          done
+          if [ "$RULES_OK" = "1" ]; then
+            for p in compilation/mihomo/Direct.mrs compilation/mihomo/Proxy.mrs compilation/mihomo/Github.mrs compilation/mihomo/AI.mrs compilation/mihomo/Gemini.mrs compilation/mihomo/Community.mrs compilation/GeoSite.dat compilation/GeoIP.dat compilation/shadowrocket/Direct.list compilation/shadowrocket/Proxy.list compilation/shadowrocket/geocn.list; do
+              curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/${p}" >/dev/null || true
+            done
+          fi
+
+      - name: Verify step outcomes
+        env:
+          MIHOMO_OUTCOME: ${{ steps.mihomo.outcome }}
+          RULES_OUTCOME: ${{ steps.rules.outcome }}
+          CONFIGS_OUTCOME: ${{ steps.configs.outcome }}
+        run: |
+          echo "Outcomes -> mihomo=$MIHOMO_OUTCOME rules=$RULES_OUTCOME configs=$CONFIGS_OUTCOME"
+          if [ "$MIHOMO_OUTCOME" = "failure" ] || [ "$RULES_OUTCOME" = "failure" ] || [ "$CONFIGS_OUTCOME" = "failure" ]; then
+            echo "::error::One or more update steps failed (successful parts have already been published)."
+            exit 1
+          fi

@@ -61,10 +61,14 @@ def fetch(url: str, retries: int = 3) -> bytes:
         try:
             with urllib.request.urlopen(req, timeout=45) as resp:
                 return resp.read()
-        except (urllib.error.URLError, TimeoutError):
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt + 1 == retries:
+                raise
+            time.sleep(2 ** attempt)
+        except (urllib.error.URLError, TimeoutError, OSError):
             if attempt + 1 == retries:
                 raise
-            time.sleep(attempt + 1)
+            time.sleep(2 ** attempt)
     raise RuntimeError(f"failed to fetch {url}")
 
 
@@ -369,17 +373,31 @@ def subtract_sr_rules(rules: list[str], exclude_rules: Iterable[str]) -> list[st
 
 
 def check_drift(prev: dict, records: list[dict]) -> None:
+    """Asymmetric drift guard: strictly block sudden drops (>50%) or extreme spikes (>300%),
+    while warning and allowing normal upstream rule expansions so the baseline never deadlocks."""
     old_map = {(x.get("consumer"), x.get("category"), x.get("url")): x.get("source_rules", 0)
                for x in prev.get("sources", [])}
-    max_chg = float(os.environ.get("MAX_SOURCE_RULE_CHANGE", "0.5"))
+    max_drop = float(os.environ.get("MAX_SOURCE_RULE_DROP", os.environ.get("MAX_SOURCE_RULE_CHANGE", "0.5")))
+    max_growth = float(os.environ.get("MAX_SOURCE_RULE_GROWTH", "3.0"))
+    warn_growth = float(os.environ.get("WARN_SOURCE_RULE_GROWTH", "0.5"))
     min_delta = int(os.environ.get("MIN_SOURCE_RULE_DELTA", "20"))
     for rec in records:
         if rec["url"].startswith("local://personal/"):
             continue
         old = old_map.get((rec["consumer"], rec["category"], rec["url"]), 0)
         new = rec["source_rules"]
-        if old and abs(new - old) >= min_delta and abs(new - old) / old > max_chg:
-            raise ValueError(f"source drift exceeded {max_chg:.0%}: {rec['url']} ({old} -> {new})")
+        if not old or abs(new - old) < min_delta:
+            continue
+        if new < old:
+            drop_ratio = (old - new) / old
+            if drop_ratio > max_drop:
+                raise ValueError(f"source drop exceeded {max_drop:.0%}: {rec['url']} ({old} -> {new})")
+        else:
+            grow_ratio = (new - old) / old
+            if grow_ratio > max_growth:
+                raise ValueError(f"source growth exceeded {max_growth:.0%}: {rec['url']} ({old} -> {new})")
+            if grow_ratio > warn_growth:
+                print(f"[rules] WARN: source expanded +{grow_ratio:.0%}: {rec['url']} ({old} -> {new})")
 
 
 def _write_yaml_payload(path: Path, items: list[str]) -> None:
@@ -524,7 +542,7 @@ def build_all(mihomo_bin: str | None = None) -> None:
                 raise ValueError(f"{stem} parity mismatch {diff} > tolerance {tol}")
         print(f"[rules] SR     {stem:10s}: {len(sr_raw[stem]):,} -> {len(pruned):,}")
 
-    if prev_audit:
+    if prev_audit and os.environ.get("SKIP_DRIFT_CHECK") != "1":
         check_drift(prev_audit, audit_sources)
     audit_path.write_text(json.dumps({"sources": audit_sources, "outputs": outputs}, ensure_ascii=False, indent=2) + "\n",
                           encoding="utf-8", newline="\n")

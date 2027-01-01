@@ -10,6 +10,7 @@ import json
 import os
 import re
 import ssl
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -59,18 +60,27 @@ _NOISE_RE = re.compile(r"\s*\bvia\s+gomami\b\s*", re.I)
 
 
 def _http(url: str, data: bytes | None = None, headers: dict[str, str] | None = None, timeout: int = 25,
-          with_headers: bool = False):
+          with_headers: bool = False, retries: int = 3):
     ctx = ssl._create_unverified_context() if os.environ.get("SHANHAI_INSECURE") == "1" else ssl.create_default_context()
-    req = urllib.request.Request(url, data=data, method="POST" if data is not None else "GET")
-    for k, v in (headers or {}).items():
-        req.add_header(k, v)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
-            resp_hdrs = {k.lower(): v for k, v in r.headers.items()}
-            return (r.status, r.read(), resp_hdrs) if with_headers else (r.status, r.read())
-    except urllib.error.HTTPError as e:
-        resp_hdrs = {k.lower(): v for k, v in (e.headers.items() if e.headers else [])}
-        return (e.code, e.read(), resp_hdrs) if with_headers else (e.code, e.read())
+    for attempt in range(max(1, retries)):
+        req = urllib.request.Request(url, data=data, method="POST" if data is not None else "GET")
+        for k, v in (headers or {}).items():
+            req.add_header(k, v)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+                resp_hdrs = {k.lower(): v for k, v in r.headers.items()}
+                return (r.status, r.read(), resp_hdrs) if with_headers else (r.status, r.read())
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt + 1 < retries:
+                time.sleep(2 ** attempt)
+                continue
+            resp_hdrs = {k.lower(): v for k, v in (e.headers.items() if e.headers else [])}
+            return (e.code, e.read(), resp_hdrs) if with_headers else (e.code, e.read())
+        except (urllib.error.URLError, TimeoutError, OSError):
+            if attempt + 1 >= retries:
+                raise
+            time.sleep(2 ** attempt)
+    raise RuntimeError(f"HTTP request failed after {retries} attempts: {url}")
 
 
 def decrypt_securitynet(body: bytes) -> bytes:

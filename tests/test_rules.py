@@ -60,9 +60,14 @@ class RulesEngineTests(unittest.TestCase):
 
     def test_drift_guard_and_parallel_fetch(self):
         prev = {"sources": [{"consumer": "mihomo", "category": "T", "url": "https://x/a", "source_rules": 100}]}
+        # Sudden drop (>50%) must be blocked
         with self.assertRaises(ValueError):
             rules.check_drift(prev, [{"consumer": "mihomo", "category": "T", "url": "https://x/a", "source_rules": 20}])
-        rules.check_drift(prev, [{"consumer": "mihomo", "category": "T", "url": "https://x/a", "source_rules": 110}])
+        # Normal upstream expansion (+60%) should warn and pass without deadlocking
+        rules.check_drift(prev, [{"consumer": "mihomo", "category": "T", "url": "https://x/a", "source_rules": 160}])
+        # Extreme spike (>300%) must still be blocked
+        with self.assertRaises(ValueError):
+            rules.check_drift(prev, [{"consumer": "mihomo", "category": "T", "url": "https://x/a", "source_rules": 450}])
         with mock.patch.object(rules, "fetch", side_effect=lambda u: (time.sleep(0.15), u.encode())[1]):
             t0 = time.monotonic()
             res = rules.fetch_many(["https://a", "https://b", "https://c", "https://d"])
